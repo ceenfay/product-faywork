@@ -1,0 +1,8 @@
+[submodule "business"]
+	path = business
+	url = https://github.com/ceenfay/product-faywork-business.git
+	branch = ceen
+[submodule "src/website"]
+	path = src/website
+	url = https://github.com/ceenfay/product-faywork-website.git
+	branch = ceen
