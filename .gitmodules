@@ -6,7 +6,15 @@
 	path = src/website
 	url = https://github.com/ceenfay/product-faywork-website.git
 	branch = ceen
-[submodule "src/cage"]
-	path = src/cage
-	url = https://github.com/ceenfay/product-faywork-cage.git
+[submodule "res/antumi"]
+	path = res/antumi
+	url = https://github.com/flyhero/antumi.git
+	branch = main
+[submodule "res/cage"]
+	path = res/cage
+	url = https://github.com/Lee-xeo/Claude-Cage.git
+	branch = main
+[submodule "src/app"]
+	path = src/app
+	url = https://github.com/ceenfay/product-faywork-app.git
 	branch = ceen

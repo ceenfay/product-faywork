@@ -1,0 +1,42 @@
+# FayWork
+
+FayWork 总库负责组织业务规划、网站和 App，以及开发时使用的上游参考代码。
+
+| 路径 | 仓库 | 用途 |
+| --- | --- | --- |
+| `business` | `ceenfay/product-faywork-business` | 业务规划，跟踪 `ceen` |
+| `src/website` | `ceenfay/product-faywork-website` | 服务端与官网，跟踪 `ceen` |
+| `src/app` | `ceenfay/product-faywork-app` | App 产品代码，跟踪默认分支 `ceen` |
+| `res/antumi` | `flyhero/antumi` | Antumi 原版源码参考，跟踪 `main` |
+| `res/cage` | `Lee-xeo/Claude-Cage` | Cage 原版源码参考，跟踪 `main` |
+
+`res` 仅用于阅读、对照和跟踪上游代码，不参与构建，也不是 App 的依赖。App 必须能够独立克隆、安装依赖、验证和构建；实际采用的 Cage 能力将在 App 仓库内维护。仓库分工见 [ADR 0001](docs/adr/0001-app-baseline-and-references.md)。
+
+## 检出
+
+需要完整开发参考时：
+
+```sh
+git clone --recurse-submodules https://github.com/ceenfay/product-faywork.git
+```
+
+已有总库只检出产品代码，不下载参考代码：
+
+```sh
+git submodule update --init business src/website src/app
+git -C src/app switch ceen
+```
+
+部分子仓库为私有仓库，需要相应的 GitHub 访问权限。子模块固定到总库提交记录中的版本；`.gitmodules` 的 `branch` 指定主动更新时使用的分支，不会自动更新总库或合并产品代码。
+
+## App 开发
+
+App 的 `main` 保留 Antumi 原始历史并同步上游，`ceen` 承载 FayWork 改动。远程与同步方式、独立构建和 CI 说明见 [App 开发说明](src/app/FAYWORK.md)。
+
+参考代码需要更新时，在总库运行以下命令，检查差异后提交新的子模块版本：
+
+```sh
+git submodule update --remote res/antumi res/cage
+```
+
+原 `src/cage` 已由 `src/app` 替代；历史仓库 `ceenfay/product-faywork-cage` 保留已有代码和发布记录。
