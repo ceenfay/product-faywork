@@ -13,7 +13,7 @@ FayWork 总库负责组织业务规划、网站和 App，以及开发时使用�
 
 `res` 仅用于阅读、对照和跟踪上游代码，不参与构建，也不是 App 的依赖。App 必须能够独立克隆、安装依赖、验证和构建；实际采用的运行模块代码及依赖将在 App 仓库内维护。仓库分工见 [ADR 0001](docs/adr/0001-app-baseline-and-references.md)。
 
-产品方向是保留 Antumi 工作台与默认本机运行，增加多个持久虚拟机环境；切换只改变当前查看对象，其他环境继续工作。定义见 [术语表](GLOSSARY.md) 和 [ADR 0002](docs/adr/0002-antumi-first-environment-lifecycle.md)。[研究结论与实施方案](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md) 比较 Antumi、Cage 与 agent-vm，列出接入位置、选型条件及验证步骤；当前尚未实现 VM 集成。
+产品方向是保留 Antumi 工作台与默认本机运行，增加多个持久虚拟机环境；切换只改变当前查看对象，其他环境继续工作。定义见 [术语表](GLOSSARY.md) 和 [ADR 0002](docs/adr/0002-antumi-first-environment-lifecycle.md)。[研究结论与实施方案](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md) 比较 Antumi、Cage 与 agent-vm，列出接入位置、选型条件及验证步骤；已完成真实双 VM 运行验证与保留工作台切换的首个实验切片，仍需补齐完整交互、真实模型及跨平台验收；当前尚不提供完整环境管理界面。源码实验入口见 [桌面环境上下文](https://github.com/ceenfay/product-faywork-app/blob/ceen/docs/FAYWORK-DESKTOP-CONTEXTS.md)。
 
 ## 检出
 
