@@ -18,3 +18,7 @@
 	path = src/app
 	url = https://github.com/ceenfay/product-faywork-app.git
 	branch = ceen
+[submodule "res/agent-vm"]
+	path = res/agent-vm
+	url = https://github.com/sylvinus/agent-vm.git
+	branch = main

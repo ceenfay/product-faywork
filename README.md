@@ -9,8 +9,11 @@ FayWork 总库负责组织业务规划、网站和 App，以及开发时使用�
 | `src/app` | `ceenfay/product-faywork-app` | App 产品代码，跟踪默认分支 `ceen` |
 | `res/antumi` | `flyhero/antumi` | Antumi 原版源码参考，跟踪 `main` |
 | `res/cage` | `Lee-xeo/Claude-Cage` | Cage 原版源码参考，跟踪 `main` |
+| `res/agent-vm` | `sylvinus/agent-vm` | Cage 所基于的原始 VM 项目，跟踪 `main` |
 
-`res` 仅用于阅读、对照和跟踪上游代码，不参与构建，也不是 App 的依赖。App 必须能够独立克隆、安装依赖、验证和构建；实际采用的 Cage 能力将在 App 仓库内维护。仓库分工见 [ADR 0001](docs/adr/0001-app-baseline-and-references.md)。
+`res` 仅用于阅读、对照和跟踪上游代码，不参与构建，也不是 App 的依赖。App 必须能够独立克隆、安装依赖、验证和构建；实际采用的运行模块代码及依赖将在 App 仓库内维护。仓库分工见 [ADR 0001](docs/adr/0001-app-baseline-and-references.md)。
+
+产品方向是保留 Antumi 工作台与默认本机运行，增加多个持久虚拟机环境；切换只改变当前查看对象，其他环境继续工作。定义见 [术语表](GLOSSARY.md) 和 [ADR 0002](docs/adr/0002-antumi-first-environment-lifecycle.md)。[研究结论与实施方案](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md) 比较 Antumi、Cage 与 agent-vm，列出接入位置、选型条件及验证步骤；当前尚未实现 VM 集成。
 
 ## 检出
 
@@ -31,12 +34,12 @@ git -C src/app switch ceen
 
 ## App 开发
 
-App 的 `main` 保留 Antumi 原始历史并同步上游，`ceen` 承载 FayWork 改动。远程与同步方式、独立构建和 CI 说明见 [App 开发说明](src/app/FAYWORK.md)。
+App 的 `main` 保留 Antumi 原始历史并同步上游，`ceen` 承载 FayWork 改动。远程与同步方式、独立构建和 CI 说明见 [App 开发说明](https://github.com/ceenfay/product-faywork-app/blob/ceen/FAYWORK.md)。
 
 参考代码需要更新时，在总库运行以下命令，检查差异后提交新的子模块版本：
 
 ```sh
-git submodule update --remote res/antumi res/cage
+git submodule update --remote res/antumi res/cage res/agent-vm
 ```
 
 原 `src/cage` 已由 `src/app` 替代；历史仓库 `ceenfay/product-faywork-cage` 保留已有代码和发布记录。
