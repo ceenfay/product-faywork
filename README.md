@@ -13,7 +13,11 @@ FayWork 总库负责组织业务规划、网站和 App，以及开发时使用�
 
 `res` 仅用于阅读、对照和跟踪上游代码，不参与构建，也不是 App 的依赖。App 必须能够独立克隆、安装依赖、验证和构建；实际采用的运行模块代码及依赖将在 App 仓库内维护。仓库分工见 [ADR 0001](docs/adr/0001-app-baseline-and-references.md)。
 
-产品方向是保留 Antumi 工作台与默认本机运行，增加多个持久虚拟机环境；切换只改变当前查看对象，其他环境继续工作。定义见 [术语表](GLOSSARY.md) 和 [ADR 0002](docs/adr/0002-antumi-first-environment-lifecycle.md)。[研究结论与实施方案](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md) 比较 Antumi、Cage 与 agent-vm，列出接入位置、选型条件及验证步骤；已完成真实双 VM 运行验证与保留工作台切换的首个实验切片，仍需补齐完整交互、真实模型及跨平台验收；当前尚不提供完整环境管理界面。源码实验入口见 [桌面环境上下文](https://github.com/ceenfay/product-faywork-app/blob/ceen/docs/FAYWORK-DESKTOP-CONTEXTS.md)。
+产品方向是保留 Antumi 工作台与默认本机运行，增加多个持久虚拟机环境；切换只改变当前查看对象，其他环境继续工作。定义见 [术语表](GLOSSARY.md) 和 [ADR 0002](docs/adr/0002-antumi-first-environment-lifecycle.md)。[研究结论与实施方案](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md) 比较 Antumi、Cage 与 agent-vm，列出接入位置、选型条件及验证步骤。
+
+App 已增加主界面的环境选择器和管理窗口，支持创建、切换、启动、停止、取消创建或启动、重命名、网络设置和删除持久 VM。Intel macOS 与两台 Debian VM 已验证原工作台保留、后台工作、网络切换、独立停止、重开协调和文件持久化；用法与结果见 [环境管理](https://github.com/ceenfay/product-faywork-app/blob/ceen/docs/FAYWORK-ENVIRONMENTS.md)及[验收记录](https://github.com/ceenfay/product-faywork-app/blob/ceen/docs/FAYWORK-ENVIRONMENTS-ACCEPTANCE.md)。此阶段已通过组织 Linux 的类型检查、全量测试（9457 项通过、32 项跳过）与桌面构建，并随 [App PR #3](https://github.com/ceenfay/product-faywork-app/pull/3) 合入 `ceen`。
+
+真实模型任务按用户安排暂缓；Windows VM runtime、其他宿主实测、完整崩溃恢复与跨平台交互、安装包及更新交付仍未完成，[总目标 #3](https://github.com/ceenfay/product-faywork/issues/3)保持开放。
 
 ## 检出
 
