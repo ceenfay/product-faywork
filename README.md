@@ -15,7 +15,7 @@ FayWork 总库负责组织业务规划、网站和 App，以及开发时使用�
 
 产品方向是保留 Antumi 工作台与默认本机运行，增加多个持久虚拟机环境；切换只改变当前查看对象，其他环境继续工作。定义见 [术语表](GLOSSARY.md) 和 [ADR 0002](docs/adr/0002-antumi-first-environment-lifecycle.md)。[研究结论与实施方案](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md) 比较 Antumi、Cage 与 agent-vm，列出接入位置、选型条件及验证步骤。
 
-App 已增加主界面的环境选择器和管理窗口，支持创建、切换、启动、停止、取消创建或启动、重命名、网络设置和删除持久 VM。Intel macOS 已验证原工作台保留及多环境流程，Apple Silicon / Linux x64 各完成 13 项真实双 VM 检查；Windows x64 最新完成 14 项，包括由产品自动准备私有 QEMU、独立停止、桌面崩溃重开、文件持久化和删除。Windows 自动化来自 runner Session 0，普通用户交互桌面仍需独立验收。用法与证据见[环境管理](https://github.com/ceenfay/product-faywork-app/blob/ceen/docs/FAYWORK-ENVIRONMENTS.md)、[宿主验收](https://github.com/ceenfay/product-faywork-app/blob/ceen/docs/FAYWORK-HOST-ACCEPTANCE.md)及 [App PR #7](https://github.com/ceenfay/product-faywork-app/pull/7)。最新功能已合入 `ceen`，完整源码 CI 通过类型检查、9480 项测试与桌面构建（34 项测试按平台条件跳过）。
+App 已增加主界面的环境选择器和管理窗口，支持创建、切换、启动、停止、取消创建或启动、重命名、网络设置和删除持久 VM。单个 VM 的工作台崩溃后可重新查看，保留 VM、浏览器及其他环境；core 崩溃后原终端任务仍继续。Linux x64 最新完成 16 项真实双 VM 检查，Windows x64 完成 17 项，包含产品自动准备私有 QEMU、故障恢复、独立停止、持久化和删除。Windows 自动化来自 runner Session 0；macOS 本轮新增故障场景尚未完成复验，Apple Silicon 此前的 13 项仍作为历史记录。用法与证据见[环境管理](https://github.com/ceenfay/product-faywork-app/blob/ceen/docs/FAYWORK-ENVIRONMENTS.md)、[宿主验收](https://github.com/ceenfay/product-faywork-app/blob/ceen/docs/FAYWORK-HOST-ACCEPTANCE.md)及 [App PR #8](https://github.com/ceenfay/product-faywork-app/pull/8)。最新功能已合入 `ceen`，完整源码 CI 通过类型检查、9480 项测试与桌面构建（34 项测试按平台条件跳过）。
 
 真实模型任务按用户安排暂缓；Linux arm64、普通用户交互桌面、完整故障/无障碍/升级回滚矩阵、安装包、品牌与更新交付仍有独立关口。尚未发布 App 安装包或 Release，[总目标 #3](https://github.com/ceenfay/product-faywork/issues/3)保持开放。
 
