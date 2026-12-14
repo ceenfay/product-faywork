@@ -37,6 +37,18 @@ FayWork 总库负责组织业务规划、网站和 App，以及开发时使用�
 
 用底栏环境菜单切换时，应用保持运行。修改默认工作台原有的本机、WSL 或 SSH 运行位置会按 Antumi 的原有流程重启应用，桌面浏览器和窗口会关闭。
 
+**从文件夹导入技能**
+
+切到目标 VM，打开「设置 → 技能 → 从文件夹导入」。这里选择的是该 VM 里的文件夹，目录下要有 `SKILL.md`。导入后勾选要启用的技能和适用的智能体，保存后在下次启动智能体时生效。其他环境可以独立使用同名技能。
+
+**在环境之间迁移配置**
+
+在来源工作台打开「设置 → 配置迁移」，勾选要迁移的类别并导出。切到目标工作台，在同一页面选择配置文件，核对预览里的新增、更新和冲突项，再点「确认导入」。预览后取消不会写入配置。如果首次使用引导挡住了按钮，点「退出引导」即可继续。
+
+智能体引用的技能需要在目标环境重新安装和选择。新增或改动的 MCP 服务默认停用，检查命令、目录和权限后再启用。
+
+导出文件会保留聊天命令和智能体指令。模型服务商的 API Key、MCP 环境变量和请求头的值不会导出，但写在 MCP 参数或地址里的令牌会保留。请妥善保管文件。
+
 **浏览器下载**
 
 内置浏览器把原件存入本机下载目录下的 `Antumi` 文件夹，下载完成后再把副本传给所属虚拟机。删除虚拟机时本机原件会保留。
@@ -49,7 +61,9 @@ Windows x64 需要启用 Windows 虚拟机监控程序平台，并提供系统 O
 
 ## 验收进度
 
-App 的 `ceen` 已合入 [#9](https://github.com/ceenfay/product-faywork-app/pull/9) 至 [#19](https://github.com/ceenfay/product-faywork-app/pull/19)，当前固定在 `b02b1796`。[合入后的完整检查](https://github.com/ceenfay/product-faywork-app/actions/runs/49156400435)通过工作区及验收脚本类型检查、9571 项测试和桌面构建，另有 34 项按平台跳过。
+App 的 `main` 和 `res/antumi` 已同步到 Antumi [`6e527cb5`](https://github.com/flyhero/antumi/commit/6e527cb5770b1830e18b9f48ede34d9ec9b3f1ca)。[#20](https://github.com/ceenfay/product-faywork-app/pull/20)、[#22](https://github.com/ceenfay/product-faywork-app/pull/22) 和 [#24](https://github.com/ceenfay/product-faywork-app/pull/24) 将 315 个上游提交合入 `ceen`，包含 0.23.2 及后续的团队模型选择、配置迁移、ZCode 更新和团队任务恢复修复。[#21](https://github.com/ceenfay/product-faywork-app/pull/21) 修正了中文环境下的移动端测试，[#23](https://github.com/ceenfay/product-faywork-app/pull/23) 修复了共享后端的连接清理问题。新工作台刚连上就关闭时，原工作台仍能沿用已有连接。
+
+总库固定在 App 的 [`ceaea24e`](https://github.com/ceenfay/product-faywork-app/commit/ceaea24ea25c2f39c89b9b2f0bff1b2983b4c7ee)。[合入后的完整检查](https://github.com/ceenfay/product-faywork-app/actions/runs/49341416965)通过了工作区及验收脚本的类型检查、10,532 项测试和桌面构建，另有 38 项按运行条件跳过。[Apple Silicon 中文全量](https://github.com/ceenfay/product-faywork-app/actions/runs/49282419539/attempts/3)通过 10,537 项，跳过 33 项。Intel Mac 的双 VM 验收通过，中文全量测试仍有失败。
 
 Linux x64、Apple Silicon、Intel Mac 和 Windows x64 已实测双 VM 的创建与恢复、网络切换、插件、技能、MCP 和受控离线任务审批。Windows 使用组织 runner 的 Session 0。慢速线路的复验会预取部分官方原件并重新核验。各平台的轮次与范围见[验收表](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md#逐次合入与跨平台验收)。
 
