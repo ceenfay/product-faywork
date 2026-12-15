@@ -61,9 +61,11 @@ Windows x64 需要启用 Windows 虚拟机监控程序平台，并提供系统 O
 
 ## 验收进度
 
-App 的 `main` 和 `res/antumi` 已同步到 Antumi [`6e527cb5`](https://github.com/flyhero/antumi/commit/6e527cb5770b1830e18b9f48ede34d9ec9b3f1ca)。[#20](https://github.com/ceenfay/product-faywork-app/pull/20)、[#22](https://github.com/ceenfay/product-faywork-app/pull/22) 和 [#24](https://github.com/ceenfay/product-faywork-app/pull/24) 将 315 个上游提交合入 `ceen`，包含 0.23.2 及后续的团队模型选择、配置迁移、ZCode 更新和团队任务恢复修复。[#21](https://github.com/ceenfay/product-faywork-app/pull/21) 修正了中文环境下的移动端测试，[#23](https://github.com/ceenfay/product-faywork-app/pull/23) 修复了共享后端的连接清理问题。新工作台刚连上就关闭时，原工作台仍能沿用已有连接。
+App 的 `main` 和 `res/antumi` 已同步到 Antumi [`1b75b5cb`](https://github.com/flyhero/antumi/commit/1b75b5cb8e5332f00b49e68d7fa8f73dca30c901)。自初始基线以来，`ceen` 已合入 329 个上游提交。[本轮 #25](https://github.com/ceenfay/product-faywork-app/pull/25) 新增外部智能体默认模型设置，修正账号切换后的模型目录，并支持在对话中处理 Pi 扩展的确认与选择。
 
-总库固定在 App 的 [`ceaea24e`](https://github.com/ceenfay/product-faywork-app/commit/ceaea24ea25c2f39c89b9b2f0bff1b2983b4c7ee)。[合入后的完整检查](https://github.com/ceenfay/product-faywork-app/actions/runs/49341416965)通过了工作区及验收脚本的类型检查、10,532 项测试和桌面构建，另有 38 项按运行条件跳过。[Apple Silicon 中文全量](https://github.com/ceenfay/product-faywork-app/actions/runs/49282419539/attempts/3)通过 10,537 项，跳过 33 项。Intel Mac 的双 VM 验收通过，中文全量测试仍有失败。
+总库固定在 App 的 [`0b707dc9`](https://github.com/ceenfay/product-faywork-app/commit/0b707dc92cb9e2b3b6eccfebc18546d40919440d)。[合入后的完整检查](https://github.com/ceenfay/product-faywork-app/actions/runs/49449814670)通过了工作区及验收脚本的类型检查、10,571 项测试和桌面构建，另有 38 项按运行条件跳过。各宿主的补充验收及限制见 [App #25](https://github.com/ceenfay/product-faywork-app/pull/25)。
+
+在 Intel Mac 的两台测试虚拟机中，同一个智能体可以使用不同的默认模型。离线任务启动时各自收到本环境指定的模型，清除一台的设置不影响另一台或本机。[工作台连接清理](https://github.com/ceenfay/product-faywork-app/pull/23)也已复验，后连接的工作台立即退出时，原工作台的连接仍可用。
 
 Linux x64、Apple Silicon、Intel Mac 和 Windows x64 已实测双 VM 的创建与恢复、网络切换、插件、技能、MCP 和受控离线任务审批。Windows 使用组织 runner 的 Session 0。慢速线路的复验会预取部分官方原件并重新核验。各平台的轮次与范围见[验收表](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md#逐次合入与跨平台验收)。
 
