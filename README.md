@@ -15,6 +15,23 @@ FayWork 总库负责组织业务规划、网站和 App，以及开发时使用�
 
 产品方向是保留 Antumi 工作台与默认本机运行，增加多个持久虚拟机环境。切换只改变当前查看对象，其他环境继续工作。定义见 [术语表](GLOSSARY.md) 和 [ADR 0002](docs/adr/0002-antumi-first-environment-lifecycle.md)。[研究结论与实施方案](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md) 比较 Antumi、Cage 与 agent-vm，列出接入位置、选型条件及验证步骤。
 
+## 下载预发布版
+
+登录有 App 仓库权限的 GitHub 账号，下载 [FayWork v0.23.2.2](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.2)。后续版本可在 [Releases](https://github.com/ceenfay/product-faywork-app/releases) 手动下载更新。每个版本附带 `SHA256SUMS`。
+
+| 设备 | 安装包文件名结尾 |
+| --- | --- |
+| Mac | Apple Silicon 选 `macos-arm64.dmg`，Intel 选 `macos-x64.dmg` |
+| Windows x64 | `windows-x64.exe` |
+| Linux x64 | `linux-x86_64.AppImage` 或 `linux-amd64.deb` |
+| Android | 通常选 `arm64-v8a.apk`，32 位 ARM 设备选 `armeabi-v7a.apk` |
+
+Android 客户端（`com.ceen.faywork`）用于连接桌面工作台。macOS 包使用临时签名，未经 Apple 公证。Windows 安装程序未签名。
+
+已安装首版 DEB 的用户可以直接升级到 v0.23.2.2，修复普通账号无法启动的问题。如需使用任务工作树，请先安装 Git。
+
+向 App 的 `ceen` 分支推送或合入代码后，组织的自托管 runner 会执行源码检查、打包和校验，全部通过后在 GitHub Releases 发布预览版。PR 只执行检查。版本规则、签名和故障恢复见 [App 发布说明](https://github.com/ceenfay/product-faywork-app/blob/ceen/FAYWORK.md#自动预发布)。
+
 ## 在主界面使用环境
 
 打开 App 直接进入 Antumi 工作台。本机、WSL 和 SSH 的原有入口保留。需要虚拟机时，再从左下角的「默认环境」菜单操作。
@@ -61,15 +78,15 @@ Windows x64 需要启用 Windows 虚拟机监控程序平台，并提供系统 O
 
 ## 验收进度
 
-App 的 `main` 和 `res/antumi` 已同步到 Antumi [`1b75b5cb`](https://github.com/flyhero/antumi/commit/1b75b5cb8e5332f00b49e68d7fa8f73dca30c901)。自初始基线以来，`ceen` 已合入 329 个上游提交。[本轮 #25](https://github.com/ceenfay/product-faywork-app/pull/25) 新增外部智能体默认模型设置，修正账号切换后的模型目录，并支持在对话中处理 Pi 扩展的确认与选择。
+App 的 `main` 和 `res/antumi` 已同步到 Antumi [`1b75b5cb`](https://github.com/flyhero/antumi/commit/1b75b5cb8e5332f00b49e68d7fa8f73dca30c901)。自初始基线以来，`ceen` 已合入 329 个上游提交。[上游合入 #25](https://github.com/ceenfay/product-faywork-app/pull/25) 新增外部智能体默认模型设置，修正账号切换后的模型目录，并支持在对话中处理 Pi 扩展的确认与选择。
 
-总库固定在 App 的 [`0b707dc9`](https://github.com/ceenfay/product-faywork-app/commit/0b707dc92cb9e2b3b6eccfebc18546d40919440d)。[合入后的完整检查](https://github.com/ceenfay/product-faywork-app/actions/runs/49449814670)通过了工作区及验收脚本的类型检查、10,571 项测试和桌面构建，另有 38 项按运行条件跳过。各宿主的补充验收及限制见 [App #25](https://github.com/ceenfay/product-faywork-app/pull/25)。
+总库固定在 App 的 [`f599ce17`](https://github.com/ceenfay/product-faywork-app/commit/f599ce172e4c7b2a8c3ac63a0e1c6f272674b8ab)，对应 [FayWork v0.23.2.2](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.2)。[合入后的自动构建](https://github.com/ceenfay/product-faywork-app/actions/runs/49631346509) 通过了类型检查、10,571 项源码测试、16 项发布回归和桌面构建，另有 38 项测试按条件跳过。已下载七个安装包并逐项核对 `SHA256SUMS`。用 Intel Mac 发行版实测，切到虚拟机 B 后 A 仍继续工作，停止 A 也不会中断 B。Android 16 ARM64 模拟器已验证从首版覆盖升级。
 
 在 Intel Mac 的两台测试虚拟机中，同一个智能体可以使用不同的默认模型。离线任务启动时各自收到本环境指定的模型，清除一台的设置不影响另一台或本机。[工作台连接清理](https://github.com/ceenfay/product-faywork-app/pull/23)也已复验，后连接的工作台立即退出时，原工作台的连接仍可用。
 
 Linux x64、Apple Silicon、Intel Mac 和 Windows x64 已实测双 VM 的创建与恢复、网络切换、插件、技能、MCP 和受控离线任务审批。Windows 使用组织 runner 的 Session 0。慢速线路的复验会预取部分官方原件并重新核验。各平台的轮次与范围见[验收表](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md#逐次合入与跨平台验收)。
 
-真实模型、外部账号、普通 Windows 交互桌面、Linux arm64、完整故障恢复及无障碍和安装包升级回滚仍待验证。尚未发布 App 安装包或 Release，品牌和更新源留在发行阶段处理。[总目标 #3](https://github.com/ceenfay/product-faywork/issues/3) 保持开放。
+仍待验证的项目包括真实模型和外部账号、Windows 交互式安装、Linux ARM64 桌面端、手机真机配对、完整的升级与回滚、故障恢复和无障碍体验。预发布版沿用上游图标和部分界面文案。[总目标 #3](https://github.com/ceenfay/product-faywork/issues/3) 保持开放。
 
 ## 检出
 
