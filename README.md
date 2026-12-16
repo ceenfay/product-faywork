@@ -15,7 +15,7 @@ FayWork 总库负责组织业务规划、网站和 App，以及开发时使用�
 
 FayWork 沿用 Antumi 的工作台布局，默认在本机运行，也支持多个持久虚拟机环境。切换只改变当前查看对象，其他环境继续工作。定义见 [术语表](GLOSSARY.md) 和 [ADR 0002](docs/adr/0002-antumi-first-environment-lifecycle.md)。[研究结论与实施方案](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md) 比较 Antumi、Cage 与 agent-vm，列出接入位置、选型条件及验证步骤。
 
-[FayWork 与 Claude-Cage 能力对比](docs/cage/README.md) 按虚拟机、环境隔离、网络、Agent 工作台和技术架构分篇记录差异，另列待验收的建议。更新 App 或跟踪 Cage 时，运行 `sh docs/cage/check.sh` 核对双方的提交变化。
+[FayWork 与 Claude-Cage 能力对比](docs/cage/README.md) 按虚拟机、环境隔离、网络、Agent 工作台和技术架构分篇记录差异，另列待验收的建议。更新 App 或跟踪 Cage 时，运行 `sh tools/check.sh` 核对双方的提交变化。
 
 ## 下载预发布版
 

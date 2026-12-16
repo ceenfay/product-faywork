@@ -1,7 +1,11 @@
 #!/bin/sh
-# 只读比较 README 中的已审阅提交与两条远端产品分支。
+# 只读比较 docs/cage/README.md 中的已审阅提交与两条远端产品分支。
 set -eu
-cd "$(dirname "$0")"
+CDPATH= cd "$(dirname "$0")/../docs/cage" || exit 2
+if [ ! -r README.md ]; then
+    echo "无法读取 docs/cage/README.md" >&2
+    exit 2
+fi
 export GIT_TERMINAL_PROMPT=0
 result=0
 
@@ -11,7 +15,7 @@ check_branch() {
     url="https://github.com/$repo"
     base=$(sed -n "s|.*$url/commit/\\([0-9a-f]\\{40\\}\\)).*|\\1|p" README.md)
     if [ "${#base}" -ne 40 ]; then
-        echo "$repo 在 README.md 中没有唯一的基准提交链接" >&2
+        echo "$repo 在 docs/cage/README.md 中没有唯一的基准提交链接" >&2
         result=2
         return
     fi
