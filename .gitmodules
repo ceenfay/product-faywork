@@ -22,3 +22,7 @@
 	path = res/agent-vm
 	url = https://github.com/sylvinus/agent-vm.git
 	branch = main
+[submodule "src/avm"]
+	path = src/avm
+	url = https://github.com/ceenfay/product-faywork-avm.git
+	branch = ceen

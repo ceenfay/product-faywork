@@ -1,17 +1,18 @@
 # FayWork
 
-FayWork 总库负责组织业务规划、网站和 App，以及开发时使用的上游参考代码。
+FayWork 总库负责组织业务规划、网站、App 和虚拟机引擎 AVM，以及开发时使用的上游参考代码。
 
 | 路径 | 仓库 | 用途 |
 | --- | --- | --- |
 | `business` | `ceenfay/product-faywork-business` | 业务规划，跟踪 `ceen` |
 | `src/website` | `ceenfay/product-faywork-website` | 服务端与官网，跟踪 `ceen` |
 | `src/app` | `ceenfay/product-faywork-app` | App 产品代码，跟踪默认分支 `ceen` |
+| `src/avm` | `ceenfay/product-faywork-avm` | 虚拟机引擎，跟踪默认分支 `ceen` |
 | `res/antumi` | `flyhero/antumi` | Antumi 原版源码参考，跟踪 `main` |
 | `res/cage` | `Lee-xeo/Claude-Cage` | Cage 原版源码参考，跟踪 `main` |
 | `res/agent-vm` | `sylvinus/agent-vm` | Cage 所基于的原始 VM 项目，跟踪 `main` |
 
-`res` 仅用于阅读、对照和跟踪上游代码，不参与构建。App 可以独立克隆、安装依赖、验证和构建。运行模块及依赖由 App 仓库维护。仓库分工见 [ADR 0001](docs/adr/0001-app-baseline-and-references.md)。
+`res` 仅用于阅读、对照和跟踪上游代码，不参与构建。App 和 AVM 各自维护源码与依赖，可独立检出。当前 App 仍使用原有虚拟机实现，接入 AVM 的工作另行推进。仓库分工见 [ADR 0001](docs/adr/0001-app-baseline-and-references.md)。
 
 FayWork 沿用 Antumi 的工作台布局，默认在本机运行，也支持多个持久虚拟机环境。切换只改变当前查看对象，其他环境继续工作。定义见 [术语表](GLOSSARY.md) 和 [ADR 0002](docs/adr/0002-antumi-first-environment-lifecycle.md)。[研究结论与实施方案](https://github.com/ceenfay/product-faywork-business/blob/ceen/docs/antumi-cage-integration-plan.md) 比较 Antumi、Cage 与 agent-vm，列出接入位置、选型条件及验证步骤。
 
@@ -102,10 +103,10 @@ Linux x64、Apple Silicon、Intel Mac 和 Windows x64 已实测双 VM 的创建�
 git clone --recurse-submodules https://github.com/ceenfay/product-faywork.git
 ```
 
-已有总库可以单独检出业务、网站和 App。
+已有总库可以单独检出业务、网站、App 和 AVM。
 
 ```sh
-git submodule update --init business src/website src/app
+git submodule update --init business src/website src/app src/avm
 ```
 
 部分子仓库为私有仓库，需要相应的 GitHub 访问权限。子模块固定到总库提交记录中的版本。`.gitmodules` 的 `branch` 指定主动更新时使用的分支，不会自动更新总库或合并产品代码。
@@ -116,10 +117,27 @@ App 的 `main` 保留 Antumi 原始历史并同步上游，`ceen` 承载 FayWork
 
 需要开发 App 时，在总库执行 `git -C src/app switch ceen`。本地分支可能与总库固定版本不同，仅复现验收版本时保留子模块检出的提交。
 
+`src/app` 已接替 `src/cage`。历史仓库 `ceenfay/product-faywork-cage` 保留已有代码和发布记录。
+
+## AVM 开发
+
+AVM 的 `main` 同步 [agent-vm](https://github.com/sylvinus/agent-vm) 的原始历史，默认分支 `ceen` 承载 FayWork 的引擎改动。两条分支都推送到 `ceenfay/product-faywork-avm`。同步 `main` 后需另行合入 `ceen`。
+
+远程配置只保存在本地。首次检出 `src/avm` 后，如需跟踪上游，在总库执行以下一次性配置。
+
+```sh
+git -C src/avm switch ceen
+git -C src/avm config remote.pushDefault origin
+git -C src/avm config push.default current
+git -C src/avm remote add -t main upstream https://github.com/sylvinus/agent-vm.git
+git -C src/avm fetch --no-tags upstream
+git -C src/avm branch --track main upstream/main
+```
+
+## 更新参考代码
+
 要更新开发参考代码，请在总库执行下方命令，先核对差异再提交新的子模块版本。
 
 ```sh
 git submodule update --remote res/antumi res/cage res/agent-vm
 ```
-
-`src/app` 已接替 `src/cage`。历史仓库 `ceenfay/product-faywork-cage` 保留已有代码和发布记录。
