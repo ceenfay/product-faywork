@@ -1,5 +1,5 @@
 #!/bin/sh
-# 只读比较 docs/cage/README.md 中的已审阅提交与两条远端产品分支。
+# 只读比较对比表中的 App、AVM 和 Cage 基准，忽略历史记录。
 set -eu
 CDPATH= cd "$(dirname "$0")/../docs/cage" || exit 2
 if [ ! -r README.md ]; then
@@ -13,7 +13,7 @@ check_branch() {
     repo=$1
     branch=$2
     url="https://github.com/$repo"
-    base=$(sed -n "s|.*$url/commit/\\([0-9a-f]\\{40\\}\\)).*|\\1|p" README.md)
+    base=$(sed -n '/^## 当前基准$/,/^## /p' README.md | sed -n "s|.*$url/commit/\\([0-9a-f]\\{40\\}\\)).*|\\1|p")
     if [ "${#base}" -ne 40 ]; then
         echo "$repo 在 docs/cage/README.md 中没有唯一的基准提交链接" >&2
         result=2
@@ -40,5 +40,6 @@ check_branch() {
 }
 
 check_branch ceenfay/product-faywork-app ceen
+check_branch ceenfay/product-faywork-avm ceen
 check_branch Lee-xeo/Claude-Cage main
 exit "$result"

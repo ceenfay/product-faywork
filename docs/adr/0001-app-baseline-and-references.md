@@ -12,4 +12,10 @@ FayWork 使用 `src/app`（`ceenfay/product-faywork-app`）替代原 `src/cage` 
 
 为让 Desktop 和 CLI 共用同一套虚拟机管理能力，总库在 `src/avm` 引入 `ceenfay/product-faywork-avm`。其 `main` 保留 `sylvinus/agent-vm` 的原始历史，默认分支 `ceen` 用于产品开发。`res/agent-vm` 继续只作上游参考。
 
-此前由 App 统一维护的运行模块按职责拆分。AVM 负责虚拟机引擎及其依赖，App 负责工作台、跨环境选择和 AVM 接入。本机、WSL 和普通 SSH 仍由 App 管理。两仓独立构建，沿用 [ADR 0002](0002-antumi-first-environment-lifecycle.md) 的环境切换与停止规则。此次仅建立仓库基线，现有 App 的虚拟机实现尚未切换。
+此前由 App 统一维护的运行模块按职责拆分。AVM 负责虚拟机引擎及其依赖，App 负责工作台、跨环境选择和 AVM 接入。本机、WSL 和普通 SSH 仍由 App 管理。两仓独立构建，沿用 [ADR 0002](0002-antumi-first-environment-lifecycle.md) 的环境切换与停止规则。在建立仓库基线时，App 仍使用原来的虚拟机实现。
+
+## 2026-12-21　两个客户端使用同一版本的引擎
+
+App 的 Desktop 和 Code 均通过 AVM 命令与结构化协议管理新 VM。[版本锁](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/avm.lock.json)指定引擎、协议、各架构归档与客体依赖。安装时核验摘要。更换引擎需更新锁并重新做联合验收。App 保留旧版 Lima 的只读识别、兼容连接和显式接管路径。
+
+AVM 独立维护虚拟机清单、普通工作账号、磁盘、项目授权、节点库和出站策略。工作台后端、浏览器接入和多环境选择归 App 管理。上游参考子模块仍然不参与构建。
