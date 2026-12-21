@@ -1,8 +1,108 @@
-# 网络、代理与出口验证
+# 网络、代理与节点锁定
+
+[对比目录与版本](README.md) · [验收进度](06-priorities.md)
+
+## VM 能访问什么
+
+新 VM 可以离线启动。宿主先校验基础镜像和组件。VM 要访问公网，需绑定节点并通过验证。暂停或撤销授权不会关闭 VM 的终端、工作台和已挂载项目。本机、普通 SSH、WSL 继续使用所在系统自己的网络。
+
+| 场景 | FayWork AVM | Cage |
+| --- | --- | --- |
+| 一台 VM 一个出口 | 同一宿主账号下、使用同一 AVM 配置的客户端共用节点库。每台 VM 独立保存最终节点的固定 IPv4 和可选的一跳中转。更新、删除来源不能替换原绑定。要撤销须逐台解除。 | [网络指南](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/network.md)包括导入、测速、中转链、期望出口和出口网卡配置。[同一环境的所有账号](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/accounts.md#管理所有账号的网络出口)共用同一条路径，保留的旧账号节点不再启用。 |
+| 订阅和节点 | 支持经确认的 HTTPS 订阅、配置、链接和手填。只读取 HTTP(S) CONNECT、SOCKS5、带主机指纹的 SSH 节点。凭据依赖宿主文件权限保护。 | 受管 Mihomo 支持更多协议。Clash 配置中同名的节点可能指向不同入口。 |
+| 透明转发 | 工作账号、插件、终端和客体 Chromium 通过各自 VM 的虚拟网络出站。允许代理后的公网 IPv4 TCP。业务 DNS 同路使用 DoH 和备用解析。 | [网络隔离](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/vm/networkconfined.go)配合[出口控制](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/cage/gate.go)，区分镜像下载、节点解析与客体业务。 |
+| 内网与管理 | 默认拒绝业务访问宿主、其他 VM、链路本地、私网及未支持的 UDP、ICMP、IPv6。可选私网功能见[下文](#私网授权)，受管公网不提供直连。 | Cage 另提供显式 [Tailscale 私网接入](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/tailscale.md)。 |
+| 复核 | 实际出口地区必须同时在两家的支持范围内。固定节点不变时，公网 IP 和受支持地区都可以变。授权最长 90 秒。 | Cage 可根据预期出口检查 DNS、终端和浏览器，提供[自动恢复](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/workbench/network_recovery.go)和可选查询来源。 |
+
+Cage 现在也为具有来源标记的已有账号[准备对应浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/workbench/account_network.go)。公共链接和账号链接的[目标选择](07-browser-collaboration.md#浏览器在哪里)影响使用哪份登录资料，同一环境仍共用其网络出口。FayWork 应分别核对标签所属空间和 VM 所绑定的节点。
+
+Cage 导入或刷新 Clash/Mihomo 配置时，顶层 [`hosts` 映射](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/managedproxy/node_hosts.go)仅用于连接该来源的节点，不改变网页、其他来源或系统的域名解析。忽略本机和内网映射。旧本机配置须重新检测并导入，订阅自带映射时刷新即可。[AVM 导入器](https://github.com/ceenfay/product-faywork-avm/blob/37961756f9eac2b59e8a0c88e16deddcddc6d7da/internal/avmnet/import.go)不读取这份映射，导入后用 `faywork avm network resolve 节点ID` 核对公网 IPv4 候选，再决定是否绑定。
+
+Cage 在[加密 DNS 检查](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/cage/dns_check.go)里处理旧连接失效，并在工作台显示解析通道故障。核对两边的恢复行为时要分开模拟解析失败、代理失联和地区校验异常。
+
+## 如何处理出口变化
+
+FayWork 取得至少两份有效地区证据后才放行。国家代码必须是两个 ASCII 字母。对需要细分地区的出口，同一个公网 IP 的区划证据也必须一致。两次出口 IP 不同时，只要各自都在共同支持的地区内，可以继续使用原节点。证据冲突、地区违规或路径失效时断开旧连接。只有单纯超时可以在旧许可的剩余时间内重试。这个重试不会延长有效期。用户主动暂停后，必须手动恢复。许可由宿主维护，关掉命令行或切换工作台不会改变策略。
+
+[AVM 的路由检查](https://github.com/ceenfay/product-faywork-avm/pull/10)约每两秒查询宿主到代理第一跳的接口与网关。使用中转时检查中转。即使本机 IPv4 未变，观察到网关、接口或路由可见性变化也会关闭旧流，经原绑定重新验证。持续查不到路由时仍有本机地址检查和定期验证。采样间发生又恢复的短暂变化可能漏检。
+
+[宿主地址检查](https://github.com/ceenfay/product-faywork-avm/pull/11)覆盖宿主自己的公网地址。读不到完整地址列表或记录已过期时，拒绝新的业务连接。检测到读取失败后会关闭已有连接，待地址可用且原节点重新通过验证后恢复。
+
+[Linux 隔离网络复测](https://github.com/ceenfay/product-faywork-avm/actions/runs/50610499343/job/156165566762)通过 46 个检查点。把业务目标、最终节点或中转地址临时加到测试网卡后，旧流断开，新连接不能访问这些地址。同一公网子网中的其他地址仍可用。移除地址后只沿原绑定复核。另在两个测试网关关闭后，单独让测试进程耗尽可用文件描述符，验证读取失败时拒绝放行。使用实际内核路由和地址，时钟、代理与地区响应由测试控制。
+
+[四平台测试](https://github.com/ceenfay/product-faywork-avm/actions/runs/50595846642)实际读取各自系统的路由。网关变化、接口切换、旧连接撤销和 B 保活使用受控数据，未改变宿主路由。
+
+[隔离 Linux 路由实测](https://github.com/ceenfay/product-faywork-avm/actions/runs/50599871322/job/156132124858)固定两张测试网卡的 IPv4，实际改变网关、接口和路由可用性。A 的旧许可和连接被撤销，过期的在途探测被取消，重新授权仍只用原节点。B 始终使用原连接收发。37 个检查点通过。测试使用 Linux 内核的真实路由表、AVM 的网络控制代码、内存代理和受控时钟。容器没有外部网络，测试后已移除。
+
+[AVM 0.3.2.55 三平台网络复测](https://github.com/ceenfay/product-faywork-avm/actions/runs/50450434757)在 Linux x64、Windows x64 和 Apple Silicon 上分别运行两套受控网关。共通过 90 次检查，含定向重复。A 的认证失败、代理断开、地区冲突或手动暂停会断开原连接，B 的原连接仍然可用。另测固定节点下的出口变化、加密 DNS 备用解析与模拟唤醒复核。测试在宿主回环网络上运行，没有使用用户的代理。
+
+[两台 KVM 实测](https://github.com/ceenfay/product-faywork-app/actions/runs/50455176595/job/155682012198)中，VM A 的 Codex 和 Claude Code 在未配置应用级代理的情况下，通过受控网关收到模拟服务回复。另一台 VM 没有获取 A 的工具和授权。
+
+[双机断线复验](https://github.com/ceenfay/product-faywork-app/actions/runs/50455191183/job/155682057902)使用 App `a3a126c3` 和 AVM 0.3.2.55。两个客户端退出后，连续检查约 92 秒。A 的旧连接被撤销，15 次请求被阻断，复核通过后在原路由恢复。B 在原路由续期，原连接持续可用，连续完成 92 次请求。
+
+[旧版公网模式复验](https://github.com/ceenfay/product-faywork-app/actions/runs/50455191183/job/155682057902)让旧 VM 先访问一次受控地址。导入 AVM 后，第一条工作命令和重启后访问同一地址均被拒绝。回退保留原盘，没有自动授权旧路由。另测未绑定节点的新 VM 和暂停后迁盘的 VM。两组共 62 项通过，监听端没有收到意外连接。这项检查只覆盖受控目标。
+
+[开机期隔离复验](https://github.com/ceenfay/product-faywork-avm/actions/runs/50467443844/job/155720672809)在禁止外网的 Linux 测试容器中，用 QEMU TCG 启动未绑定节点的客体。三次启动覆盖首次准备、依赖安装与重启。每次的 TCP 和 UDP 探测均遭拒绝，未签发联网许可，未建立公网路由，未发起外网连接，业务 DNS 从未解析成功。测试临时调整了硬件检查并增加计数，保留原网络策略。结果仅覆盖观测到的调用，不代表发行版支持用 TCG 代替 KVM。
+
+[双机手动测速](https://github.com/ceenfay/product-faywork-app/actions/runs/50471875586/job/155734604828)在 App 合入提交上增加两份测试脚本的检查，复用原有网络实现。两台 KVM 的响应保持打开，Code 和 Desktop 测试第三个受控节点。成功时显示采样结果，返回 HTTP 407 后清除旧延迟。A、B 原连接都完整收到后半段，绑定和选择未变。暂停运行中的 A 后，七种工具更新都在安装前被拒，B 继续在线。共 48 项通过，测试客体已清理。
+
+在 Intel Mac 的两个临时停机环境中，用 AVM 0.3.2.55 与 Desktop 控制器导入 12 个测试节点，包括手填、普通及 Base64 分享链接和 Clash 配置内容。无效输入整批拒绝。删除中转和交换同名节点的地址均未改变 B 的有效绑定。HTTPS 订阅授权和刷新另由 Linux 双机验证。
+
+检查 [AVM 网络使用说明](https://github.com/ceenfay/product-faywork-avm/blob/37961756f9eac2b59e8a0c88e16deddcddc6d7da/docs/avm-network.md)和[地区规则](https://github.com/ceenfay/product-faywork-avm/blob/37961756f9eac2b59e8a0c88e16deddcddc6d7da/internal/avmnet/policy.go)时，重新核实 [Claude 支持范围](https://www.anthropic.com/legal/supported-regions)与 [ChatGPT 支持范围](https://help.openai.com/en/articles/7947663)。2026-12-19 再次核对两份官方支持列表，未发现相对 2026-12-17 版本的国家名单变化。两家公开的区划例外详略不同。抽样只能说明当时的出口。受控测试不能证明公网代理运营商对所有目标都使用同一地区，也不能确定账号资格。
+
+[两台 VM 的浏览器断网测试](https://github.com/ceenfay/product-faywork-app/actions/runs/50623257179/job/156205460651)使用 AVM 0.3.2.74 和两个客体中的 Chromium。两边都已开始下载时，从 Desktop 暂停 A。A 的原连接断开，未生成完整文件，原标签再次请求失败。B 的原下载完成，仍能访问新页面并再次下载。通过 Code 恢复 A 并重新验证后，原标签能发起新下载，旧连接没有复活。测试使用隔离的代理和站点。
+
+## 选择网卡和查询地区
+
+Cage 可以在[出口网卡](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/network.md)手动选择启用的 macOS、Windows 和 Linux VPN 隧道。自动模式不选这些隧道。手动选择后会同时核对[隧道身份和本地 IPv4](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/managedproxy/egress_interface.go)。接口断开时关闭外网，同名重建也可能需要重新选择。FayWork 当前固定代理节点，连接节点时使用宿主路由，没有指定 VPN 接口的入口。
+
+Cage 的 [macOS 隧道识别](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/managedproxy/manual_egress_darwin.go)改用系统启动会话、接口编号和创建代次。VPN 正常收发数据也会更新接口变化时间，旧判断会让手选网卡误失效。旧设置升级后须重新确认一次。FayWork 的 [macOS 路由检查](https://github.com/ceenfay/product-faywork-avm/blob/37961756f9eac2b59e8a0c88e16deddcddc6d7da/internal/avmnet/route_darwin.go)与手选网卡是两项不同能力。复验时应区分正常传输、重建同名隧道和网关变化，分别记录能否继续使用原节点。
+
+Cage 在[网络指南](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/network.md)补充了固定出口的配置顺序。先连接 VPN，手选隧道和本地 IPv4，再应用最终节点。仅知道 VPN 出口 IP 不足以配置最终节点。手选隧道失效后需重新检查接口和出口。
+
+Cage 采用首个有效的定位结果。若同一出口 IP 的设置检测与联网检查给出的国家或地区代码不同，且联网检查因地区规则失败，[诊断信息](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/workbench/safety.go)会列出[两次结果、来源和采样时间](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/workbench/location.go)。其中一次可能来自缓存。FayWork 应分别核对节点地址和地区证据。两次检测不一致时，要按上文的放行规则处理，不能只凭所选节点名称判定可联网。
+
+Cage 的五个常规位置服务均不可用时，用户可以分别授权 [ipinfo.io 和 IP2Location.io](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/exitpolicy/location.go)。两项都默认关闭。启用后只经所选代理发送已测得的出口 IP，前者成功就不再查后者。两者仅支持国家或地区级判断，IP2Location 的时差也不能代替具体时区。FayWork 没有这两个备用开关，不能据此推断 VM 会向这两家发送出口信息。
+
+## 0.2.7 的导入差异
+
+Cage 增加了 [Shadowrocket 整段编码的 SOCKS5 链接](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/managedproxy/sharelink.go)和 [Quantumult X 的 VLESS WebSocket 配置](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/managedproxy/quantumult.go)。它能识别部分本机客户端保存的明文配置。只提供本机监听端口或不兼容私有格式时，[迁移指引](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/network.md)要求另取可导出的节点资料。识别格式不保证线路可用。
+
+FayWork 的节点只从用户选择的来源导入。支持 SOCKS5 连接并不保证能解析所有客户端的分享格式。升级测试应分别检查格式识别、节点锁定、VM 内的实际连接，以及解析失败后原节点与其他 VM 的绑定是否仍在。
+
+## 私网授权
+
+Cage 将[私网设备登录](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/tailscale.md)保存在环境磁盘中。FayWork 的[设计和验收标准](https://github.com/ceenfay/product-faywork-app/issues/37)把设备身份留在宿主专用配置中。请勿用复制整个宿主配置目录的方式迁移 VM。
+
+Cage 还支持切换到自建 Headscale、使用私网 HTTP 代理，或在添加公钥后经私网 SSH 登录环境。FayWork 的[私网功能](https://github.com/ceenfay/product-faywork-avm/blob/37961756f9eac2b59e8a0c88e16deddcddc6d7da/docs/avm-network.md)只向 VM 提供明确授权的设备和 TCP 端口。登录后不会开放从私网进入 VM 的 SSH 通道。
+
+**版本范围**　FayWork 0.23.2.5 使用 AVM 0.3.2.80，没有私网入口。FayWork 0.23.2.6 的[桌面端与命令行](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/docs/FAYWORK-ENVIRONMENTS.md#按设备授权私网访问)使用 [AVM 0.3.2.93](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.93)。旧引擎不会显示私网管理入口。
+
+1. 启动目标 VM 并验证代理后，由用户显式登录。默认关闭。登录只建立这台 VM 的设备身份。
+2. 对指定设备 ID 和 TCP 端口授权。VM 内使用当前分配的回环端口。服务不更改宿主路由和 DNS，不接受子网路由或出口节点。
+3. 撤销某个端口会关闭该端口已建立的连接，其他有效授权可继续使用。代理暂停或失去许可会切断原有网络路径。手动断开后，重启仍保持断开。
+4. 退出会移除本地授权。Tailscale 返回受理响应后，仍需在管理端核对设备是否删除。无节点密钥时客户端也可能回应成功，程序需核对当前登录及设备身份。
+5. 正常重启、迁盘成功和迁盘复制阶段取消都保留原 VM 的登录。克隆、备份恢复、迁盘回退、快照回滚及撤销回滚都要重新授权。原 VM 的身份不会传给新副本。
+6. 桌面端发起变更时，同时提交确认时读到的授权版本。如果 CLI 已经更换登录或变更授权，即使设备 ID 未变，AVM 也会拒绝旧请求。请刷新后重新确认。
+
+在 Intel Mac 上用 AVM 0.3.2.93 做 99 次命令行调用，85 次成功，14 次按预期拒绝或取消。分别在磁盘写入中、磁盘写完但配置未完成、磁盘与配置均写完尚未切盘时取消。原盘、登录和授权都保留，另一台 VM 无法代为取消。手动断开后，在原盘、迁盘试用和确认迁盘三个阶段的 9 个模拟开停机检查点，仍保持断开且没有活动映射。使用合成身份，真实私网重连另验。
+
+此前的 [AVM 0.3.2.89](https://github.com/ceenfay/product-faywork-avm/pull/13) 的 [Linux KVM 离线实测](https://github.com/ceenfay/product-faywork-avm/actions/runs/50654719909/job/156303926502)和 Intel Mac VZ 使用固定摘要的官方客户端和模拟对端。撤销 A 时 B 的连接继续。主动关闭管理通道后，Linux 在 39 毫秒内、Mac 在 86 毫秒内关闭原有连接并拒绝新连接。意外失联另有 15 秒的租约。并发请求只有一条生效，重放旧请求未恢复已撤销的端口。测试没有登录真实私网。要求上传数据平面审计日志或启用 Tailnet Lock 的组织仍需单独核对兼容性。
+
+AVM 0.3.2.91 的源码测试使用合成登录，实际等待约 34 秒后观察到身份更新，两次重连都读到新值。退出 A 不影响 B。
+
+在 Intel Mac 上用 AVM 0.3.2.93 和实际 Electron、预加载、IPC 与 Code 连续复验两轮。设备 ID 相同但登录已变时，旧确认失效。离线撤销只影响所选授权，退出后另一台 VM 保持原状。使用合成身份，未连接真实私网。
+
+[AVM #14](https://github.com/ceenfay/product-faywork-avm/pull/14)修复了保存私网登录时意外退出留下临时文件的问题。在 0.3.2.89 上，注销、删除或回滚后，5 个中断场景各留下一份临时文件，未观察到旧授权重新生效。使用合成身份分别重放旧版和新版写入过程，两轮各 5 项均清除了能确认归属的文件。另一台 VM 的身份与授权保持不变。来源不明的文件保留，已确认归属但内容异常时会报告错误。
+
+<details>
+<summary>0.23.2.3 历史对比和早期方案</summary>
 
 [对比目录与版本](README.md) · [浏览器运行位置](02-isolation.md) · [后续验收建议](06-priorities.md)
 
-**“指定代理出口”在两边的含义不同。** FayWork 可以限制 VM 只连一个代理地址，程序还要懂得如何使用它。Cage 还负责把业务流量送到所选节点，并检查外部服务看到的出口。代理服务器地址和最终公网 IP 可能不同。
+**产品目标。** VM 必须绑定代理才能联网。锁定最终代理节点的 IP，同时校验实际公网出口所在地区是否得到 Claude 和 ChatGPT 双方支持。公网 IP 或国家变化后仍满足条件就继续工作。未绑定、验证失败或手动暂停时保留离线工作能力。详见 [App #37](https://github.com/ceenfay/product-faywork-app/issues/37) 和 [AVM #1](https://github.com/ceenfay/product-faywork-avm/issues/1)。
+
+**当前实现。** 下表记录 App `cd184566` 和 Cage `4dcedab2`。App 仍有公网直连模式，代理模式只放行指定 IPv4 地址和 TCP 端口，应用须自行配置代理。下文的 AVM 目标尚待实现和验证。
 
 ## 每个阶段由谁负责
 
@@ -21,19 +121,57 @@
 | 出口检测报错 | 管理窗口会报告网络设置失败的步骤和错误，尚无多服务公网出口检测报告 | 多项出口检测遇到相同原因时合并展示，保留受影响的服务名，诊断记录分开保存各次耗时和错误 |
 | 私网 | 当前没有为受管 VM 提供 Tailscale 登录与设备管理入口 | 支持主动启用 Tailscale，在私网权限范围内使用服务 |
 
+## Cage 如何检查出口
+
+| 检查 | 能确认什么 | 还需核对什么 |
+| --- | --- | --- |
+| 导入配置 | 核心可解析节点参数 | Cage [区分节点参数错误与校验进程中断](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/managedproxy/core.go#L150-L190)。即使[静态校验通过](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/docs/guide/network.md#L68)，仍需实际连接 |
+| 连接节点 | 代理服务可达 | 需要验证未单独配置代理的程序、浏览器和业务 DNS 走了预期路径 |
+| 检查出口 | 外部服务本次观察到的公网 IP | [最终节点](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/controlapi/proxy.go#L11-L19)与[该节点允许的 IP 变化](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/docs/guide/network.md#L199-L209)是两项设置。同一节点可能使用动态地址，不同节点也可能共用公网 IP |
+| 持续复检 | 当前证据是否仍在有效期内 | Cage 发现违规即暂停，探测超时则在原许可期内重试，到期仍无法确认就关闭外网。其地区限制和许可时长属于 Cage 产品策略 |
+
+## FayWork 如何验证节点锁定
+
+代理节点是 VM 连接的代理服务器，公网出口是目标网站看到的来源地址。A 锁定甲的服务器 IP 后，甲可以从多个公网地址转发请求。节点身份与实际出口地区要分别验证。
+
+**地区规则。** 采用 [Anthropic 的地区政策](https://www.anthropic.com/legal/supported-regions)与 [OpenAI 的 ChatGPT 及 API 支持名单](https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories)的交集。2026-12-17 核对时，两方均有地区细则。规则需要记录来源、日期和版本，处理别名、属地及局部例外。遇到不能确认的例外区域不签发新许可。IP 定位只反映采样时的出口，不能证明每条连接的路径或用户、组织的服务使用资格。
+
+| 情况 | 目标行为 | 验收依据 |
+| --- | --- | --- |
+| 新建 VM、旧版公网配置升级或代理未确认 | 保持离线，保留管理通道、已授权文件和 VM 自己的本地服务 | 核对首次启动和安装依赖的流量，代理生效前没有业务外联。旧版配置不会自动恢复直连 |
+| A 应用甲，B 应用乙 | 受管路径、DNS、出口地区和隔离检查通过后分别放行 | 不给应用另设代理。对照两个代理的连接记录与 VM 出站记录，核实终端、Agent、插件、MCP、浏览器和下载各走自己的出口 |
+| 甲的公网出口改变 | 两地均在共同支持范围内就继续，不锁定公网 IP 或国家。任一方不支持就立即切断 A 的业务外网 | 用可控样本模拟同国换 IP、美国变为日本、仅一方支持和地区例外。检查旧连接和新请求，B 的任务持续 |
+| 订阅中出现同名节点或域名解析到新地址 | 保留锁定地址并提示重新确认，原地址失效时保持断网 | 测速和刷新不能直接更换最终节点。链式代理只能在明确授权的中转范围内切换，检查最终节点，不能仅凭首跳判定 |
+| 代理、认证、网络路径失效或地区证据冲突 | 立即阻断受影响 VM 的业务外网。不得回退到公网、宿主 DNS 或其他最终节点 | 模拟进程退出、断线、旧检测迟到、主机换网和休眠唤醒，核对旧连接失效、受控复检和其他 VM 的正常运行 |
+| 仅出口探测超时 | 首次检查失败不放行。运行中仅在原许可剩余时间内重试，不续期，到期断网 | 参考 Cage 的[许可时长](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/cage/gate.go#L18-L23)和[超时判定](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/cage/gate_probe.go#L136-L145)。最长 90 秒从上次有效授权计算 |
+| 手动暂停或换节点 | 立即断开旧连接。手动暂停须主动恢复，换节点须验证新路径 | 重开客户端、自动重检、刷新订阅都不能解除手动暂停。新节点不可用时不退回旧节点 |
+
+## 管控放在哪里
+
+当前 FayWork 由 [VM 内的防火墙](https://github.com/ceenfay/product-faywork-app/blob/cd1845665ef6f02138afb13f640808ebaca60243/packages/desktop/src/main/faywork/vm-egress.ts#L12-L37)限制目标。Cage 在[宿主虚拟网络](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/vm/networkconfined.go#L15-L29)核对网络路径，由[宿主侧进程](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/cage/gate.go#L18-L74)执行限时许可。agent-vm 也在[宿主侧加载网络策略](https://github.com/sylvinus/agent-vm/blob/59f7a38871203a7327c761383453b1443250ff91/internal/limaembed/limaembed.go#L45-L65)。
+
+**AVM 的接入目标**
+
+- **同一用户共用节点库。** 支持订阅、配置文件、分享链接、手填节点。参考 Cage [节点来源和选择](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/managedproxy/store.go#L63-L97)，将选中节点、路径版本、锁定地址、联网许可和暂停状态按 VM 分开。凭据留在宿主，Desktop 和 CLI 共用 AVM。切换查看、退出客户端不改变已运行 VM 的策略。
+- **从启动时约束虚拟网络。** 参考 Cage 的受管 Mihomo 和宿主侧检查，单独验证 VZ 与 QEMU。宿主下载引擎和镜像、准备节点解析，与 VM 内第一条外部请求分开处理。离线准备使用已校验的资源，不允许 VM 临时直连软件源。
+- **默认公网范围。** 联网后允许普通公网网站，不设网站名单。业务 IPv4 TCP 和加密 DNS 走本 VM 的代理，未支持的公网 UDP、IPv6 和 ICMP 默认阻断。隔离宿主、局域网、其他 VM 和管理接口。私网能力单独授权。策略不修改宿主系统代理和 DNS，也不接管本机、WSL 或普通 SSH。
+- **无界面也能管控。** 纯命令行用户无需启动 Desktop。运行工作命令可自动启动已停止的目标 VM，先落实网络策略。查询命令不唤醒 VM。新接入的[VM 浏览器](07-browser-collaboration.md)与终端使用同一受管出口。
+
 ## 一个容易误判的例子
 
-先在 VM A 的公网模式下确认一个 HTTPS 服务可访问。切到“指定代理出口”，用同一工具直连刚才的目标时被规则拒绝，同时能连接配置的代理端口。恢复公网后原目标再次可用。这组结果能说明 **A 对该目标的直连限制生效**。
+以当前 App 的旧版验证流程为例，先在 VM A 的公网模式下确认一个 HTTPS 服务可访问。切到“指定代理出口”，用同一工具直连刚才的目标时被规则拒绝，同时能连接配置的代理端口。恢复公网后原目标再次可用。这组结果能说明 **A 对该目标的直连限制生效**。
 
-要判断最终从哪个公网 IP 出去，还需经真实代理访问外部服务，分别核对终端、浏览器和插件等路径。即便单次采样一致，也不能证明所有时刻和所有流量的出口一致。
+再让未配置应用代理的工具访问同一服务，核对代理端确实收到请求，并在断开代理后重试。前一组测试只能证明限制目标生效，后一组才能检查透明转发和断线阻断。查一次公网 IP 无法证明任何一条连接必经指定节点。
 
 ## 已有证据和待验证项
 
 - **已验证**　FayWork 双 VM 验收检查了公网 HTTPS、切离线后阻断、恢复公网、放行指定测试端点、拒绝其他公网直连，以及公网模式阻断一个已确认在线的宿主测试服务。
-- **仍需验证**　上述代理端点是受控测试服务。尚未用真实代理链证明最终 IP、节点切换和浏览器各路径长期一致。VM 内的防火墙也不能证明在客体管理员或内核失守时仍能强制同一策略。
+- **仍需验证**　上述端点是受控测试服务。尚未在真实代理下验证透明转发、业务 DNS、节点锁定、地区核验和故障阻断。VM 内的防火墙也不能证明在客机管理员或内核失守时仍能强制同一策略。
 - **复核范围**　首次安装、日常运行、网络切换和断线恢复应分别检查。宿主下载资源和 VM 里的业务流量需要分开记录。
 
 ## 核对依据
 
 - FayWork 的[默认配置](https://github.com/ceenfay/product-faywork-app/blob/cd1845665ef6f02138afb13f640808ebaca60243/packages/desktop/src/main/faywork/environment-control.ts#L49-L57)、[出站规则](https://github.com/ceenfay/product-faywork-app/blob/cd1845665ef6f02138afb13f640808ebaca60243/packages/desktop/src/main/faywork/vm-egress.ts)、[部署与 DNS](https://github.com/ceenfay/product-faywork-app/blob/cd1845665ef6f02138afb13f640808ebaca60243/packages/desktop/src/main/faywork/lima-vm.ts#L278-L291)、[初始化顺序](https://github.com/ceenfay/product-faywork-app/blob/cd1845665ef6f02138afb13f640808ebaca60243/docs/FAYWORK-ENVIRONMENTS.md#L33-L41)和[真实 VM 的网络检查](https://github.com/ceenfay/product-faywork-app/blob/cd1845665ef6f02138afb13f640808ebaca60243/scripts/probe-faywork-manager.mjs#L352-L398)。
-- Cage 的[代理与出口检查](https://github.com/Lee-xeo/Claude-Cage/blob/cbdfc3c3dc8941629ca1637ecaea9d8dc1bf0024/docs/guide/network.md)、[联网许可及复检](https://github.com/Lee-xeo/Claude-Cage/blob/cbdfc3c3dc8941629ca1637ecaea9d8dc1bf0024/docs/guide/network.md#L211-L232)、[许可实现](https://github.com/Lee-xeo/Claude-Cage/blob/cbdfc3c3dc8941629ca1637ecaea9d8dc1bf0024/internal/cage/gate.go)、[检测失败汇总](https://github.com/Lee-xeo/Claude-Cage/blob/cbdfc3c3dc8941629ca1637ecaea9d8dc1bf0024/internal/cage/gate_probe.go#L164-L182)、[网络恢复](https://github.com/Lee-xeo/Claude-Cage/blob/cbdfc3c3dc8941629ca1637ecaea9d8dc1bf0024/internal/workbench/network_recovery.go)和[私网](https://github.com/Lee-xeo/Claude-Cage/blob/cbdfc3c3dc8941629ca1637ecaea9d8dc1bf0024/docs/guide/tailscale.md)。
+- Cage 的[代理与出口检查](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/docs/guide/network.md)、[联网许可及复检](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/docs/guide/network.md#L211-L232)、[许可实现](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/cage/gate.go)、[检测失败汇总](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/cage/gate_probe.go#L164-L182)、[网络恢复](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/workbench/network_recovery.go)和[私网](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/docs/guide/tailscale.md)。
+
+</details>
