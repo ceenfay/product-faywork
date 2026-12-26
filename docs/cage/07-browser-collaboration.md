@@ -12,19 +12,31 @@
 | 全页浏览器 | 当前页面缩回对应卡片 | 选择另一空间，或在总览切换环境 |
 | 空间总览 | 返回先前工作台 | 原有对话和其他工具继续保留 |
 
-右上角入口取代旧边栏。浏览器工具栏、控制条和卡片跟随工作台主题，网页保留自己的外观。切换时可减少动态效果。详见[操作说明](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/docs/FAYWORK-BROWSER.md)和[界面实现](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/packages/desktop/src/renderer/src/components/BrowserSpaces.tsx)。
+右上角入口取代旧边栏。浏览器工具栏、控制条和卡片跟随工作台主题，网页保留自己的外观。切换时可减少动态效果。详见[操作说明](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/docs/FAYWORK-BROWSER.md)和[界面实现](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/desktop/src/renderer/src/components/BrowserSpaces.tsx)。
+
+**动画和控制条复验。** 工作台缩小淡出。两个空间从卡片展开再缩回原卡片，6 段动画各 220 毫秒。浅色、深色、跟随系统、调色板和减少动效均已检查。控制条按空间记住位置，支持触摸拖动、方向键微调、Esc 取消拖动、双击或 Home 复位，在三种窗口尺寸下均未越界。
 
 从浏览器返回原工作台，键盘焦点和草稿选区会恢复。若同时切换环境，隐藏工作台不会收到输入。切换过程中离开的空间也不会因动画完成而再次弹出。旁观断线时可读取重新打开的提示。用 Chromium 151 和模拟后端核对了键盘输入、无障碍树、正常动画与减少动态效果。
 
 ## 谁能操作
 
+**旁观时整扇浏览器都锁定。** 用 App 合入提交 `c0e6f255` 和候选 `f94896e0` 的同一代码树复验。右上角打开 A 的三张空间卡片。进入 Agent 空间后，新建标签、关闭标签、地址栏和环境菜单都不会响应悬停、点击或焦点请求。网页也收不到输入。可拖动控制条，避免挡住正在看的内容。
+
+**接管和交还。** 接管时丢弃 Agent 尚未返回的读取结果，隐藏预览，拒绝第二个客户端抢占。接管者能新开、操作和关闭共用该环境登录的标签。另一空间的 Agent 继续工作。切到 B 时，A 的旧画面、输入和断线事件不会影响 B。重新连接后仍需明确交还。停止任务后页面归本人操作。
+
+这次在 Intel Mac 上使用无头 Chromium 151 和真实 React 组件，核对了 303 个应用源码文件。两个独立浏览器上下文分别使用测试登录。由脚本扮演 Agent，模拟环境状态、消息桥接和中文组合输入，文字只提交一次。未启动 VM 或 Electron 桌面，未测试系统输入法、外部账号和模型。
+
+**新增控件会不会漏掉？** 同一组临时按钮和输入框强制开启了指针事件。旁观时，悬停、点击、滚轮、按键和模拟触摸都没有触发事件。接管后控件记录 19 个事件。交还后事件再次归零，输入内容仍然保留。三个阶段的操作都没有传给底下的网页。
+
 同一空间全部标签同一时刻只有一个操作者。不同空间可并行。旁观时整块浏览器区域禁止人工输入，包括环境选择、标签栏、快捷键和网页。右上角切换按钮和可拖动控制条在边界外。接管后，FayWork 暂停该 Agent 经浏览器接口读写这组标签。处理完敏感内容后再显式交还。点「停止」会把空间转为个人空间并保留标签，同时尝试中断对应对话的当前轮次。其他空间和后续轮次不受影响。
 
 浏览器与终端共用 VM 内的工作账号。空间控制权只约束 FayWork 浏览器接口，不能阻止同一账号下能执行任意命令的程序读取浏览器资料。处理不同敏感级别的资料时，请分别使用独立的环境。
 
-执行端复查连接、空间、标签与控制权。切换后迟到的按键、截图或接管结果不能套用到另一个空间。已断线的 VM 页面要先重连。首次缺少浏览器时，先确认镜像和网络条件，再重试安装。手机通过桌面同意后可限时操作一个标签。授权范围和触控验证见 [App 操作说明](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/docs/FAYWORK-BROWSER.md)。
+执行端复查连接、空间、标签与控制权。切换后迟到的按键、截图或接管结果不能套用到另一个空间。已断线的 VM 页面要先重连。首次缺少浏览器时，先确认镜像和网络条件，再重试安装。手机通过桌面同意后可限时操作一个标签。授权范围和触控验证见 [App 操作说明](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/docs/FAYWORK-BROWSER.md)。
 
-手机接管静止页面时，连续两次收到相同图片，Android 可能只通知一次加载完成。FayWork [只在同一次授权内复用已经显示的图片](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/packages/mobile/src/phone-browser.ts)。图片改变后仍等新图加载完成。[接管页面](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/packages/mobile/src/screens/PhoneBrowserScreen.tsx)在重新授权时会重建输入框和触控区域。上一轮的输入、加载错误和结束按钮不再影响新页面。
+手机接管静止页面时，连续两次收到相同图片，Android 可能只通知一次加载完成。FayWork [只在同一次授权内复用已经显示的图片](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/phone-browser.ts)。图片改变后仍等新图加载完成。[接管页面](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/screens/PhoneBrowserScreen.tsx)在重新授权时会重建输入框和触控区域。上一轮的输入、加载错误和结束按钮不再影响新页面。
+
+**Android 0.23.2.7 复测。** [Android 16 模拟器](https://github.com/ceenfay/product-faywork-app/actions/runs/51910496403/job/160494837702)完成三次授权，触摸命中测试页面。第 3、4、5 帧各读回预期草稿。测试输入法执行两次预编辑和一次提交，点击插入只写入 1 次中文内容。同一授权内重复图片收到确认，下一张不同图片能显示。桌面撤权、手机停止控制或按 Home 后，过期操作均被拒绝。恢复前台不会自动接管，明确交还后 Agent 才继续。使用测试页面和受控 Agent，真机与日常输入法仍待验。
 
 [真实 Electron 初测](https://github.com/ceenfay/product-faywork-app/actions/runs/50301035999/job/155154832066)发现系统菜单能让隐藏工作台弹出环境管理窗口。[修复后](https://github.com/ceenfay/product-faywork-app/actions/runs/50303871133/job/155164493626)同一次菜单操作在工作台正常打开窗口，在旁观和接管时均未抢焦点。浏览器自身的环境菜单在接管后可用。另验窗口禁用期间到达的失败通知、浅色和深色主题、减少动态效果、拖动控制条、按空间记住位置与交还控制。触控通过模拟输入验证。
 
@@ -36,22 +48,38 @@
 
 合入后另做 13 项停止操作检查。A 和 B 并行时点 A 的「停止」，只有 A 的原轮次中断，两个标签保留，B 沿用原控制权完成 5 次输入。会话或轮次变化后的旧请求未误停新任务。接管后新增的第三个标签也能保留。使用实际 React 事件与合入代码的控制、权限和会话处理逻辑，页面、传输和 Agent 使用内存替身。
 
+## 手机回到前台时可以恢复什么
+
+Cage 的[手机桌面连接](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/mobile_browser.go)在断开时记下配对方、解锁周期和之前的窗口。手机重新请求画面时，只有配对和授权仍有效、[原窗口仍可验证](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/phone-desktop/view.py)，才恢复显示。它会核对窗口、进程启动时间和系统启动标识，重新签发输入凭据。原窗口已关闭、换成了别的窗口或授权失效，都不会代为启动 Claude Desktop。恢复完成前不接受旧输入。见[上游测试](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/mobile_desktop_resume_test.go)。
+
+FayWork 的[手机浏览器](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/screens/PhoneBrowserScreen.tsx)操作桌面端明确授权的标签。重新连上电脑后仍要核对授权和目标。验证时让手机在控制 A 的过程中退到后台，再让电脑关闭 A、接管 A 或切到 B。旧画面和迟到的触控、输入法提交都不能作用于 B，过期的授权也不能复用。这项检查和[手机重连 SSH](04-agents-and-workbench.md#手机提醒与审批)分开验收。
+
 ## 浏览器在哪里
+
+**先区分进程和网络出口。** FayWork 选择受管 VM 时，Chromium 在 VM 内运行，工作台显示画面并转交操作。Cage 的账号浏览器可以运行在客体内。0.2.9 另有可选的 [Camoucat 主机插件](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/host_browser.go)，仅在本机桌面工作台可用。它基于 Firefox，进程运行在宿主。首次下载内核使用宿主网络，网页则经[当前环境允许的通道](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/browser_proxy.go)访问，沿用环境的时区和语言。暂停或失去该通道后，网页无法回退直连。
+
+**切走和关闭的区别。** Camoucat 切走时暂停画面传输，网页仍可运行。关闭时结束进程并清理临时下载，需提前另存文件。[个人资料](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/hostbrowser/profile.go)按工作台配置分开，与账号浏览器的登录分离。停用或卸载插件仍保留登录。备份时需要同时保存工作台中的关联记录和系统用户目录下的资料。FayWork 的空间切换由当前环境和控制权决定，用户与 Agent 是否共享站点登录取决于环境及授权。
 
 | 环境 | 进程、资料和下载 | 复核重点 |
 | --- | --- | --- |
 | FayWork 本机 | 使用 Electron 内置 Chromium。无需安装 Ego Lite。 | 跨空间共享只在授权范围内发生。插件资料独立。 |
 | FayWork AVM | 浏览器在客体运行。宿主显示、输入和管理标签。下载默认保存在客体。 | 在客体核对实际进程和网络。文件跨界需明确选择。连接失败不得用宿主打开网页。 |
-| 普通 SSH 与 WSL | 保留桌面侧浏览器连接方式。后端运行位置不能用来推断网页出口。 | 不能直接套用受管 VM 的进程位置与网络结论。 |
-| Cage | [Firefox ESR](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/browser.md) 在 Debian VM 内按账号分开 Cookie 和网站数据。各账号共用环境出口，手机浏览器独立。 | 默认浏览器首次打开时尝试从旧 Chromium 最近 500 条记录中[导入普通网页](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/cage/browser-history.mjs)，跳过隐藏项和识别出的授权链接。清空后不再导入。旧资料保留，登录、密码、扩展和标签页不会自动迁移。FayWork 的空间是并行操作单位，登录隔离要选择不同环境。 |
+| 普通 SSH 与 WSL | 保留桌面侧浏览器连接方式。后端运行位置不能用来推断网页出口。 | 受管 VM 的结论不适用于这两种环境。[真实 WSL](06-priorities.md#本轮待复验的差异) 中的登录与连接隔离待验。 |
+| Cage | [本地 VM 的账号浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/browser.md)默认用原生 Firefox ESR 153。启用 Google Chrome 插件并在运行中的本地 VM 安装应用后，可[统一改用 Chrome](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/browser_settings.go)。 | 选择对所有账号生效，已打开的窗口在关闭重开后才切换。各账号分别保留自己的浏览器资料，共用环境出口。手机浏览器使用独立会话。 |
 
-Cage 的[账号浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/accounts.md)从侧栏进入。工作台用[账号工具栏](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/ui/src/account-browser-header.jsx)管理对应 Firefox 的标签、地址和网站数据。切到另一个账号，原实例可继续运行。容器环境不提供独立 Firefox 实例。FayWork 打开本机工作台和创建空间不要求先添加 Claude 账号。
+Cage 从[侧栏](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/workspace-sidebar.jsx)进入账号浏览器。新建标签、地址栏、历史和网站数据由原生浏览器管理。[工作台画面](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/account-desktops.jsx)可向当前可见且有焦点的浏览器发送新建和关闭标签的快捷键。切到另一个账号时，原实例可继续运行。[容器环境](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/accounts.md)不提供独立 Firefox 实例。
 
-Cage 这次修改了[侧栏入口](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/ui/src/workspace-sidebar.jsx)和[链接分发](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/workbench/account_browser.go)。只有一个浏览器时可直接进入，有多个时展开列表。未指定账号的公共链接优先使用默认账号的浏览器。没有固定账号或其浏览器已移除时，按侧栏顺序选择可用账号。没有可用账号时，使用未绑定的浏览器。带账号的链接仍送到对应资料。[首次登录](#第一个账号如何使用原来的浏览器)可能接续尚未分配的浏览器。[升级说明](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/browser.md#从-chromium-升级到-firefox)仍写着右键选“默认浏览器”，本次核对的侧栏实现已经移除该菜单项。旧历史入口需要实机确认。
+升级到原生 Firefox 沿用原账号的 Firefox 配置。更早的 Chromium 资料仍保留，登录和扩展不会自动转入 Firefox 或 Chrome。Firefox 和 Chrome 的资料也各自保存。FayWork 打开本机工作台和创建空间不要求先添加 Claude 账号。同一环境里的空间用于分开操作，独立登录要选择不同环境。
 
-Cage 的[标签扩展](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/cage/tab-extension/background.js)同时核对标签和前台窗口。选择另一窗口的标签会将对应窗口放到前台。[本地画面](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/ui/src/account-desktops.jsx)在切换时可短暂保留最近两个后台账号的画面，隐藏时暂停索取新帧。独立 Firefox 无人查看时可以最小化。[内存吃紧时](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/workbench/desktop_visibility.go)，对隐藏至少两分钟的独立实例，每轮至多尝试为一个实例回收冷缓存。与 Desktop 共用显示的窗口不走这条路径。
+Cage 的[公共链接](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/account_browser.go)优先使用默认账号的浏览器。没有固定账号或其浏览器已移除时，按侧栏顺序选择可用账号。没有可用账号时，使用未绑定的浏览器。带账号的链接仍送到对应资料。[首次登录](#第一个账号如何使用原来的浏览器)可能接续尚未分配的浏览器。
 
-[合入后双 VM](https://github.com/ceenfay/product-faywork-app/actions/runs/50734375593/job/156555283467)在接管页面后，从鼠标点击输入区到活动标签标题回显中文，A 为 133 毫秒，B 为 109 毫秒。[同一代码树的 PR 复验](https://github.com/ceenfay/product-faywork-app/actions/runs/50725020832/job/156525749143)分别为 148 和 684 毫秒。各环境每轮只取一次，[计时起止](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/scripts/faywork-avm-browser.mjs#L340-L356)包含点击、输入和回传。样本不足以估计日常延迟。
+Cage 从独立浏览器首次切到该账号的 Claude Desktop 时，会[重启显示会话](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/linux-account-desktop.sh)，应先保存网页中的输入。共用显示会话后，[切换窗口](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/desktop-auth-browser.py)会将目标程序调到前台。[本地画面](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/account-desktops.jsx)在切换时可短暂保留最近两个后台账号的画面，隐藏时暂停索取新帧。独立浏览器无人查看时可以最小化。[内存吃紧时](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/desktop_visibility.go)，对隐藏至少两分钟的独立实例，每轮至多尝试为一个实例回收冷缓存。与 Desktop 共用显示的窗口不走这条路径。
+
+Cage 0.2.8 的[这次更新](https://github.com/Lee-xeo/Claude-Cage/pull/1942)把短时复用扩展到与 Desktop 共用显示的本地账号。[本地切换](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/account-desktops.jsx)按实例和代次区分画面，最多暂留两个后台显示，每个自上次使用起至多 15 秒。切换时若账号列表还在读取，丢弃旧快照后再刷新。显示前仍要[确认目标窗口获得焦点](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/desktop-auth-browser.py)。[滚动画面](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/browser_frames.py)尽量复用已移动的像素，只重绘变化区域。
+
+FayWork 复验空间切换时要分开检查画面、焦点和操作权。看到上一帧不能恢复输入权限。旁观者仍应只能切换空间或明确接管，旧输入不能送进刚切入的空间。
+
+[合入后双 VM](https://github.com/ceenfay/product-faywork-app/actions/runs/50734375593/job/156555283467)在接管页面后，从鼠标点击输入区到活动标签标题回显中文，A 为 133 毫秒，B 为 109 毫秒。[同一代码树的 PR 复验](https://github.com/ceenfay/product-faywork-app/actions/runs/50725020832/job/156525749143)分别为 148 和 684 毫秒。各环境每轮只取一次，[计时起止](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/scripts/faywork-avm-browser.mjs#L340-L356)包含点击、输入和回传。样本不足以估计日常延迟。
 
 [Linux 0.23.2.5 升级实测](https://github.com/ceenfay/product-faywork-app/actions/runs/50663375082/job/156330945616)使用旧版侧栏和独立窗口布局。升级后和再次启动时，Ctrl+L 都能打开空间总览，右上角保留单一入口，旧面板没有恢复。还验证了新建和关闭标签、同一资料下的第二个空间、返回工作台。
 
@@ -65,15 +93,21 @@ FayWork 的空间总览按当前查看的环境取数。切到其他环境或断
 
 ## 历史记录和文字输入
 
-Cage 的账号浏览器可按标题或网址搜索、在新标签重开，地址建议和历史列表会过滤已识别的授权链接。FayWork 的[历史服务](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/packages/core/src/browser-history.ts)按网址和打开者归并记录。在空间总览点环境旁的[时钟](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/packages/desktop/src/renderer/src/components/BrowserHistory.tsx)，可按需显示 Agent 的页面、搜索和单条删除。点击记录会在个人空间打开，不会接管原来访问它的 Agent 空间。历史列表和地址建议使用本地图标，避免宿主请求客体访问过的网站。
+Cage 改由 [Firefox 或 Chrome](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/browser.md)管理历史、网站数据和新保存的密码。浏览器星标属于当前账号，侧栏的 Cage 收藏夹在同一配置下共享。旧版工作台对地址建议和历史的过滤范围不能直接套用到原生浏览器。
+
+FayWork 的[历史服务](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/core/src/browser-history.ts)按网址和打开者归并记录。在空间总览点环境旁的[时钟](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/desktop/src/renderer/src/components/BrowserHistory.tsx)，可按需显示 Agent 的页面、搜索和单条删除。点击记录会在个人空间打开，不会接管原来访问它的 Agent 空间。历史列表和地址建议使用本地图标，避免宿主请求客体访问过的网站。
 
 工作台会跳过含账号密码、已知登录令牌和常见云存储下载签名的网址，也检查标题中出现的此类网址。新版后端在写入前检查，新版桌面端会从旧后端的结果中隐藏这些记录。旧库原件保留到用户主动清空或自然过期。网站自定义格式可能无法识别。这个范围限于工作台的历史和地址建议，不覆盖网页进程自己的资料、终端记录和聊天内容。
 
 临时 SQLite 数据库和真实 RPC 处理程序验证了 A、B 各自的历史、查询、单条删除、重开和清空。浏览器宿主与传输使用模拟对象。18 条带敏感信息的旧记录没有占用正常记录的显示名额。接管后立即打开的新页面记到本人名下，交还后 Agent 的访问仍归 Agent。
 
-确认清除会删除当前后端的全部浏览历史，包括已隐藏的 Agent 记录。暂不支持按空间或时段清除。用[浏览器回归脚本](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/packages/desktop/scripts/smoke-browser-spaces.mjs)在 Chromium 151 和模拟后端中核对了等待、失败、过期搜索结果、清除提示和宿主的网络请求。
+确认清除会删除当前后端的全部浏览历史，包括已隐藏的 Agent 记录。暂不支持按空间或时段清除。用[浏览器回归脚本](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/desktop/scripts/smoke-browser-spaces.mjs)在 Chromium 151 和模拟后端中核对了等待、失败、过期搜索结果、清除提示和宿主的网络请求。
 
-Cage 的[账号浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/ui/src/desktop-text-input.mjs)会逐键发送一批可打印的 ASCII 字符，其他文字由当前显示会话的输入法提交，打字不改写同步剪贴板。FayWork 的[远程画面](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/packages/desktop/src/renderer/src/components/BrowserStream.tsx)在组合输入结束后提交文字，[执行端](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/packages/desktop/src/main/browser/browser-surface.ts)复查画面、标签与控制权，再向页面写入。
+Cage 的[账号浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/desktop-text-input.mjs)会逐键发送一批可打印的 ASCII 字符，其他文字由当前显示会话的输入法提交，打字不改写同步剪贴板。FayWork 的[远程画面](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/desktop/src/renderer/src/components/BrowserStream.tsx)在组合输入结束后提交文字，[执行端](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/desktop/src/main/browser/browser-surface.ts)复查画面、标签与控制权，再向页面写入。
+
+Cage 的[输入法桥接](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/native-ime.py)让同一输入框的并发查询共用一次焦点探测。确认焦点后直接答复，切换输入框或失焦时结束旧请求。[账号浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/account-desktops.jsx)断线后释放旧画面的连接引用，重连时避免重复断开。
+
+复核 FayWork 时要同时看输入延迟和输入归属。先在 A 开始中文预编辑，候选词尚未确认时切到 B，或由人接管 A。旧的确认、按键和重连回调都不能写到 B，也不能越过新操作者。重新连接后先核对所属环境、空间、标签和控制权，再允许输入。
 
 在 Intel Mac 上使用两个独立无头 Chromium 151 进程与三个空间，连续四轮各通过 13 项输入检查。核对密码逐键输入和退格、密码不可复制、中文预编辑取消与确认、后台操作、交还和断线后的旧输入拒绝。浏览器画面来自真实页面，桥接替代了 Electron IPC。组合输入由 Chromium 调试协议产生。剪贴板用内存模拟，没有读取或改写系统剪贴板。
 
@@ -81,27 +115,35 @@ Cage 的[账号浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95
 
 [Linux 双虚拟机中文输入](https://github.com/ceenfay/product-faywork-app/actions/runs/50660335842/job/156321459611)使用 FayWork 0.23.2.5 源码、AVM 0.3.2.80、独立 X11 桌面和 IBus 拼音输入法。通过 Electron 在 A、B 的客体 Chromium 分别预编辑，按 Esc 取消后原稿不变。确认“你好”只写入一次。交还后旁观者不能改写页面，测试剪贴板也保持不变。键盘输入由程序驱动，未使用实体键盘。
 
-复核[工作台控制权](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/packages/core/src/browser-service.ts)、[客体 Chromium](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/packages/desktop/src/main/browser/guest-chromium.ts)和[联测脚本](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/scripts/faywork-avm-browser.mjs)。用测试站点复现同源登录、弹窗、下载、文件输入和断线后的旧标签拒绝。录得的输入耗时包含测试页面更新和画面状态同步，不能作为公网响应速度承诺。
+复核[工作台控制权](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/core/src/browser-service.ts)、[客体 Chromium](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/desktop/src/main/browser/guest-chromium.ts)和[联测脚本](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/scripts/faywork-avm-browser.mjs)。用测试站点复现同源登录、弹窗、下载、文件输入和断线后的旧标签拒绝。录得的输入耗时包含测试页面更新和画面状态同步，不能作为公网响应速度承诺。
 
-Cage 0.2.7 在[Windows 原生输入](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/desktop/windows/NativeInput.cs)和[远程输入](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/ui/src/remote-input.js)中处理切换键盘布局时丢失的 Windows 键释放事件。FayWork 的后续实体键盘测试需覆盖切换布局后立即接管、交还和切换空间，确认旧修饰键状态不会影响其他空间。
+Cage 0.2.7 在[Windows 原生输入](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/desktop/windows/NativeInput.cs)和[远程输入](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/remote-input.js)中处理切换键盘布局时丢失的 Windows 键释放事件。FayWork 的后续实体键盘测试需覆盖切换布局后立即接管、交还和切换空间，确认旧修饰键状态不会影响其他空间。
+
+Cage 0.2.8 对 [Windows 远程输入](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/remote-input.js)合并连续按键后的光标查询，避免重复移动候选框。输入 AltGr 组合产生的可打印 ASCII 字符时，[客体按键处理](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/guest-keys.mjs)暂时释放按住的修饰键，提交后恢复。复验 FayWork 时，除了核对字符，还要在交还空间后马上试一次快捷键，检查焦点和修饰键状态。
 
 ### 第一个账号如何使用原来的浏览器
 
-Cage 在[首次建立 Claude 账号](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/workbench/account_browser.go)时，如果已有一台未绑定的浏览器，主动添加账号和自动发现 Code 或 Desktop 登录都可复用它。账号已经有独立浏览器资料或编号 Desktop 时不接管。另见[升级与自动发现测试](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/workbench/account_browser_test.go)。
+Cage 在[首次建立 Claude 账号](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/account_browser.go)时，如果已有一台未绑定的浏览器，主动添加账号和自动发现 Code 或 Desktop 登录都可复用它。账号已经有独立浏览器资料或编号 Desktop 时不接管。另见[升级与自动发现测试](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/account_browser_test.go)。
+
+Cage 从整盘备份恢复时保留[账号目录映射](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/disk_accounts.go)。目录仍在只说明可以找到资料。登录状态是否仍然有效，需要打开对应网站确认。
 
 FayWork 以运行环境划分登录资料。在 VM A 打开的空间只在 A 内共享已授权的登录。同一个人在本机、A、B 登录时，不能据此合并浏览器。复核首次创建空间和恢复旧环境时，需同时检查登录状态、空间控制权和实际网络出口。
 
 ## 窗口切换时的授权与粘贴
 
-Cage 的[独立浏览器回调](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/cage/guest-open.sh)保留发起登录的 Claude Desktop 进程信息。Windows [剪贴板读取](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/desktop/windows/SharedClipboard.cs)移到后台线程，降低其他程序占用剪贴板时阻塞界面的风险。
+Cage 的[独立浏览器回调](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/guest-open.sh)保留发起登录的 Claude Desktop 进程信息。Windows [剪贴板读取](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/desktop/windows/SharedClipboard.cs)移到后台线程，降低其他程序占用剪贴板时阻塞界面的风险。
 
-Cage 还会[记录终端发起的登录](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/workbench/terminal_login_return.go)。收到授权结果时，[工作台](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/ui/src/account-desktop-state.mjs)核对浏览器、原终端和本次请求。用户仍在对应浏览器时可返回原终端继续输入。若用户已切换页面、终端重开或暂停，旧请求不能抢回焦点。
+Cage 还会[记录终端发起的登录](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/terminal_login_return.go)。收到授权结果时，[工作台](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/account-desktop-state.mjs)核对浏览器、原终端和本次请求。用户仍在对应浏览器时可返回原终端继续输入。若用户已切换页面、终端重开或暂停，旧请求不能抢回焦点。
 
 在 FayWork 里，先让 A 发起登录或粘贴，再切到 B 或把 A 交给 Agent。应分别核对回调落点、输入焦点、延迟返回的内容以及空间控制权。等待期间若授权失效，不能把输入交给另一个空间。此场景还要实测 Windows 原生剪贴板。
 
 ## 浏览器启动和恢复
 
-Cage 的 [Firefox 指南](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/browser.md)改为沿用浏览器默认滚轮设置。[账号浏览器启动脚本](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/internal/cage/desktop-auth-browser.py)默认延后崩溃会话恢复，避免首页之外又出现恢复页。用户已经明确选择的恢复行为仍然保留。
+**导入登录后怎样选择浏览器。** Cage 的[启动程序](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/desktop-auth-browser.py)按迁移资料选择 Firefox 或 Chrome。资料指定 Chrome，但账号所在环境没有安装时，会提示安装 Chrome。Chrome 首次启动可以恢复上次会话。网站仍可能要求重新验证。
+
+**邮件中的登录链接回到哪里。** Cage 将账号浏览器与[对应的 Desktop 实例](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/desktop_registry.go)绑定。即使登录邮件从 Desktop 直接发出，也只允许[绑定浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/desktop-files.py)交还指定登录链接。会话已变或浏览器不匹配时拒绝交还。FayWork 的浏览器按环境和空间区分控制权，跨环境登录返回仍需单独验收。
+
+Cage 的 [Firefox 指南](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/browser.md)沿用浏览器默认滚轮设置。[账号浏览器启动脚本](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/desktop-auth-browser.py)默认延后崩溃会话恢复，保留用户明确选择的行为。[Firefox 配置](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/firefox-profile.py)向交互和[自动化浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/firefox.mjs)同步默认界面语言和网页语言偏好，保留用户另行设定的值。Stripe 设备检测页与配套脚本有两类浏览器防指纹规则例外。这项默认设置不改变 VM 的代理或地区准入，也不能证明实际支付可用。
 
 FayWork 应在普通重启、浏览器异常退出和 VM 迁盘后三种情况下复核同一空间。检查登录资料归属、恢复后的标签与当前预览、滚动输入和焦点。已失效的控制权不能因页面恢复而重新授予。旁观时，鼠标、快捷键和输入法都不能向该空间输入。
 

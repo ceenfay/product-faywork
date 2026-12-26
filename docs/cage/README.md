@@ -4,13 +4,17 @@ FayWork 在 Antumi 工作台中选择运行环境。Desktop 和 Code 共用 AVM 
 
 ## 当前基准
 
-**2026-12-21** 复核。下列源码链接固定到具体提交。FayWork 版本的前三段跟随上游，第四段为本项目的修订号。App 通过锁文件使用已发布的 AVM。总库的 `res` 只供阅读，检出位置可以早于对比版本。
+**2026-12-26** 复核。下列源码链接固定到具体提交。FayWork 版本的前三段跟随上游，第四段为本项目的修订号。App 通过锁文件使用已发布的 AVM。总库的 `res` 只供阅读，检出位置可以早于对比版本。部分实现和验证链接需要相应的私库访问权限。
 
 | 产品 | 分支 | 版本与证据 | 已核对提交 |
 | --- | --- | --- | --- |
-| FayWork App | `src/app` · `ceen` | [0.23.2.6](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.6) · [联合验收](https://github.com/ceenfay/product-faywork-app/actions/runs/50725020832) | [f3a34847](https://github.com/ceenfay/product-faywork-app/commit/f3a34847bc2dddc91992b479d07cbdecb6b19623) |
-| FayWork AVM | `src/avm` · `ceen` | [0.3.2.93](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.93) · [版本锁](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/avm.lock.json) | [37961756](https://github.com/ceenfay/product-faywork-avm/commit/37961756f9eac2b59e8a0c88e16deddcddc6d7da) |
-| Claude-Cage | `res/cage` · `main` | [源码 0.2.8-rc](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/VERSION) · [网络指南](https://github.com/Lee-xeo/Claude-Cage/blob/9d3c52fd95e89740824fb30435f11e6b209f8859/docs/guide/network.md) | [9d3c52fd](https://github.com/Lee-xeo/Claude-Cage/commit/9d3c52fd95e89740824fb30435f11e6b209f8859) |
+| FayWork App | `src/app` · ceen | [0.23.2.7](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.7) · [版本锁](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/avm.lock.json) · [Linux 双 VM](https://github.com/ceenfay/product-faywork-app/actions/runs/51426921336/job/158909538620) | [c0e6f255](https://github.com/ceenfay/product-faywork-app/commit/c0e6f255baef212198451737f7e0fd414ea2a8da) |
+| FayWork AVM | `src/avm` · ceen | [0.3.2.111](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.111) | [da5d1e36](https://github.com/ceenfay/product-faywork-avm/commit/da5d1e369a4868bd175513d9507506b7446d62da) |
+| Claude-Cage | `res/cage` · main | [0.2.9 正式版](https://github.com/Lee-xeo/Claude-Cage/releases/tag/v0.2.9) · [版本文件](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/VERSION) · [网络指南](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/network.md) | [e39f2266](https://github.com/Lee-xeo/Claude-Cage/commit/e39f2266d0bea55ace3db52ce59c878055c561f2) |
+
+各平台的实测范围见[验收记录](06-priorities.md#本轮实测范围)。
+
+Intel Mac 上的 [Gatekeeper](01-vm-lifecycle.md#macos-的签名与首次打开) 拒绝了两种架构的应用。另请将[宿主配置](02-isolation.md#两款产品并存)放在启用所有者跟踪的卷上。Windows 的命令检查使用模拟发行版，[真实 WSL](06-priorities.md#本轮待复验的差异) 仍需实测。
 
 ## 按场景比较
 
@@ -18,31 +22,76 @@ FayWork 在 Antumi 工作台中选择运行环境。Desktop 和 Code 共用 AVM 
 | --- | --- |
 | [01　虚拟机与生命周期](01-vm-lifecycle.md) | 两端共用引擎，可选盘、迁盘和恢复。区分复制磁盘、升级旧 VM 和恢复授权。 |
 | [02　环境隔离与共享](02-isolation.md) | 可授权宿主项目读写。共享原件、复制文件、控制浏览器分别授权。补充 Windows 移动共享目录的差异。 |
-| [03　网络与代理](03-network.md) | 每台 VM 绑定固定节点，透明转发和出口地区复检由宿主执行。核对节点格式、VPN 接口选择、出口查询与私网授权的差异。 |
+| [03　网络与代理](03-network.md) | 每台 VM 绑定固定节点，透明转发和出口地区复检由宿主执行。核对节点导入、VPN 接口、代理限流、出口复查与私网授权。 |
 | [04　Agent 与工作台](04-agents-and-workbench.md) | 保留 Antumi 原有任务、插件、技能和 MCP。命令行可以独立进入普通账号终端。 |
 | [05　技术来源与接入边界](05-architecture.md) | App 管当前查看环境，AVM 管虚拟机。跟踪三个上游时按职责核对接口、依赖与交付。区分 Android 升级、SSH、本地通知、推送和浏览器输入的实测结果。 |
 | [06　验收进度](06-priorities.md) | 分开记录源码、实机、安装、第三方登录和 npm 分发的证据。 |
-| [07　浏览器空间与接管](07-browser-collaboration.md) | 本机与各台 VM 独立登录，同一空间只有一个操作者。普通 SSH 和 WSL 沿用原浏览器连接方式。 |
+| [07　浏览器空间与接管](07-browser-collaboration.md) | 本机与各台 VM 独立登录，同一空间只有一个操作者。普通 SSH 和 WSL 沿用原浏览器连接方式。Cage 的账号浏览器与本机 Camoucat 分开保存登录。 |
 
-[Cage 累计变化](https://github.com/Lee-xeo/Claude-Cage/compare/cbdfc3c3dc8941629ca1637ecaea9d8dc1bf0024...9d3c52fd95e89740824fb30435f11e6b209f8859)涵盖轻量客户端、文件传输、环境出口和浏览器。[本次增量](https://github.com/Lee-xeo/Claude-Cage/compare/4326cb832203402851b2bc578fe367421a5caee9...9d3c52fd95e89740824fb30435f11e6b209f8859)重点核对按来源映射节点地址、关闭业务外网时更新组件，Firefox 153 ESR 的账号历史与输入法，以及 [Claude 账号换绑与历史交接](04-agents-and-workbench.md)。[后续 38 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/402344a66fd5ddad14dec8efb5f6fe334b0eb950...55bde8c9657abc778e9946efbc5e3c2c15b43a2d)又改动了浏览器入口、窗口和后台画面、项目与文件请求、终端断线续接。[0.2.7 的 14 个后续提交](https://github.com/Lee-xeo/Claude-Cage/compare/55bde8c9657abc778e9946efbc5e3c2c15b43a2d...ec73a55750ccb5d194fabb3e1ea0e0475291984f)涉及节点导入、WSL 项目路径、Windows 键盘和 Mac 防休眠。[首次绑定浏览器的调整](https://github.com/Lee-xeo/Claude-Cage/pull/1845)覆盖主动添加和自动发现账号。Cage 一侧采用源码和官方说明，未单独运行 Cage。FayWork 的实现和验证链接需要相应私库访问权限。
+## 本轮变化
+
+[App 0.23.2.7](https://github.com/ceenfay/product-faywork-app/compare/f3a34847bc2dddc91992b479d07cbdecb6b19623...c0e6f255baef212198451737f7e0fd414ea2a8da) 与 [AVM 0.3.2.111](https://github.com/ceenfay/product-faywork-avm/compare/37961756f9eac2b59e8a0c88e16deddcddc6d7da...da5d1e369a4868bd175513d9507506b7446d62da)补上了[中断后恢复环境选择](04-agents-and-workbench.md#选择中断后先核对目标)、[迁盘前复查目录和磁盘能力](01-vm-lifecycle.md#存储故障复验)、[停机超时保留现场](01-vm-lifecycle.md#怎样创建和切换)与[未完成快照和备份的确认清理](01-vm-lifecycle.md#快照和备份创建中断)。桌面、托盘和 Android 改用[叠窗图标](05-architecture.md#同步上游时的许可和品牌)，升级保留应用身份。另查手机切换连接、旧版共存、浏览器接管、项目授权和断网保护。各平台的实测与待验项见[验收记录](06-priorities.md)。
+
+从 `f0f94ac8` 到 `e39f2266` 的 [138 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/f0f94ac8d3449430d345106cac16801f51f99bec...e39f2266d0bea55ace3db52ce59c878055c561f2)涉及 395 个文件。Cage 在 2026-12-25 发布[0.2.9 正式版](https://github.com/Lee-xeo/Claude-Cage/releases/tag/v0.2.9)，标签指向 [`f39d63bc`](https://github.com/Lee-xeo/Claude-Cage/commit/f39d63bc704663969970783bc28947da7357ab8a)。主线合并提交是 `e39f2266`，两者的源码树相同。已核对发布记录和标签，未下载或运行 Cage 的安装包及插件。相对上次对照基线 [`49c675c8`](https://github.com/Lee-xeo/Claude-Cage/compare/49c675c8a010e0b689059ef1fa23bfef14b06098...e39f2266d0bea55ace3db52ce59c878055c561f2) 累计 164 个提交、450 个文件。
+
+本轮重点是[本机 Camoucat 与 VM 内 Chromium](07-browser-collaboration.md#浏览器在哪里)、[应用分身和 SSH 账号迁移](01-vm-lifecycle.md#设备资料与整盘恢复)、[按来源设置节点 DNS](03-network.md#选择网卡和查询地区)以及[手机独立配对](04-agents-and-workbench.md#选择工作台或原生终端)。
+
+AVM 从 `0644738e` 到 `da5d1e36` 的 [13 个提交](https://github.com/ceenfay/product-faywork-avm/compare/0644738e64ff4dc0a36c0171f24bb8da86ebe7d5...da5d1e369a4868bd175513d9507506b7446d62da)涉及 25 个文件，集中在停机确认、存储目标、节点限流与定时复查。两边的[备份格式](05-architecture.md#版本与升级)不能互用。
+
+FayWork 本轮核对[停机确认的有效期](01-vm-lifecycle.md#怎样创建和切换)和[代理、加密 DNS 与地区网站的三种限流](03-network.md#代理拒绝和检测网站限流)。升级时先查[引擎能力](05-architecture.md#不同版本共用同一组虚拟机)，脚本调用见[终端说明](04-agents-and-workbench.md#选择工作台或原生终端)。
+
+[AVM 0.3.2.111 平台复测](https://github.com/ceenfay/product-faywork-avm/actions/runs/51386512690)覆盖 Linux、Windows 和两种架构的 macOS。四个平台用受控服务验证限流和停机确认。Linux KVM、Windows WHP 和 Apple Silicon VZ 还在临时 VM 中验证重启后拒绝旧确认、重新确认后正常关机。Intel Mac 本地另测了同版引擎。Debian 13 完成三次启动和三次正常关机，覆盖旧停机确认、[挂载目录变更](02-isolation.md#同时打开多个项目)和[卸载原卷后的恢复](01-vm-lifecycle.md#原盘不可用时从备份恢复)。
+
+[创建和迁盘](01-vm-lifecycle.md#存储故障复验)还会核对用户选择的磁盘。收到明确的存储拒绝时，桌面允许重新选择目录，保留其他表单中的新草稿。
+
+### AVM 版本与本轮改动
+
+App 只锁定 0.3.2.111。表中保留每次修正首次发布的版本与合入 `ceen` 后的构建记录。
+
+| GitHub 版本 | 变化 | 合入提交 | 自托管构建 |
+| --- | --- | --- | --- |
+| [0.3.2.103](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.103) | [#21](https://github.com/ceenfay/product-faywork-avm/pull/21) 重启后拒绝旧停机确认，区分代理与网站限流 | [d660e62b](https://github.com/ceenfay/product-faywork-avm/commit/d660e62bc000df1c2717a5aadb0f6e075e4cdfc6) | [四平台](https://github.com/ceenfay/product-faywork-avm/actions/runs/51352216101) |
+| [0.3.2.105](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.105) | [#22](https://github.com/ceenfay/product-faywork-avm/pull/22) 地区网站限流后再超时即撤销旧许可 | [d1b299de](https://github.com/ceenfay/product-faywork-avm/commit/d1b299de7e4cd591f0f7b75d94b8f377fda2c162) | [四平台](https://github.com/ceenfay/product-faywork-avm/actions/runs/51360418363) |
+| [0.3.2.109](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.109) | [#24](https://github.com/ceenfay/product-faywork-avm/pull/24) 核对新建与迁盘所选的目录及宗卷 | [915f8b23](https://github.com/ceenfay/product-faywork-avm/commit/915f8b23d34e56e92a72cbc0aea40e9e298f552f) | [四平台](https://github.com/ceenfay/product-faywork-avm/actions/runs/51380724619) |
+| [0.3.2.111](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.111) | [#26](https://github.com/ceenfay/product-faywork-avm/pull/26) 加密 DNS 明确失败再超时时撤销旧许可 | [da5d1e36](https://github.com/ceenfay/product-faywork-avm/commit/da5d1e369a4868bd175513d9507506b7446d62da) | [四平台](https://github.com/ceenfay/product-faywork-avm/actions/runs/51386512690) |
+
+每次发布均核对了六个引擎包的摘要。Linux ARM64 和 Windows ARM64 来自交叉编译，未在对应架构设备上运行。
+
+## 上游历次变化
+
+以下按提交顺序记录当时的版本和验证范围。当前对比基准见[页首](#当前基准)。
+
+[Cage 累计变化](https://github.com/Lee-xeo/Claude-Cage/compare/cbdfc3c3dc8941629ca1637ecaea9d8dc1bf0024...e39f2266d0bea55ace3db52ce59c878055c561f2)涵盖轻量客户端、文件传输、环境出口和浏览器。[早期增量](https://github.com/Lee-xeo/Claude-Cage/compare/4326cb832203402851b2bc578fe367421a5caee9...9d3c52fd95e89740824fb30435f11e6b209f8859)重点核对按来源映射节点地址、关闭业务外网时更新组件，Firefox 153 ESR 的账号历史与输入法，以及 [Claude 账号换绑与历史交接](04-agents-and-workbench.md)。[后续 38 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/402344a66fd5ddad14dec8efb5f6fe334b0eb950...55bde8c9657abc778e9946efbc5e3c2c15b43a2d)又改动了浏览器入口、窗口和后台画面、项目与文件请求、终端断线续接。[0.2.7 的 14 个后续提交](https://github.com/Lee-xeo/Claude-Cage/compare/55bde8c9657abc778e9946efbc5e3c2c15b43a2d...ec73a55750ccb5d194fabb3e1ea0e0475291984f)涉及节点导入、WSL 项目路径、Windows 键盘和 Mac 防休眠。[首次绑定浏览器的调整](https://github.com/Lee-xeo/Claude-Cage/pull/1845)覆盖主动添加和自动发现账号。
 
 FayWork 补充了[无法读取宿主地址时的断网保护](03-network.md#如何处理出口变化)，包括 [46 项 Linux 隔离测试](https://github.com/ceenfay/product-faywork-avm/actions/runs/50610499343/job/156165566762)。
 
-[随后 9 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/fd9e47c0f43c9d582d4cef1d80ec8522f3418b96...a1fc5a0240b22e2ae890c81640a9a8f5d465d110)涉及 Windows 项目目录句柄、终端和项目菜单、粘贴内容后的会话标题。版本文件仍为 0.2.7。
+[随后 9 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/fd9e47c0f43c9d582d4cef1d80ec8522f3418b96...a1fc5a0240b22e2ae890c81640a9a8f5d465d110)涉及 Windows 项目目录句柄、终端和项目菜单、粘贴内容后的会话标题。当时的版本文件为 0.2.7。
 
 [后续两次提交](https://github.com/Lee-xeo/Claude-Cage/compare/a1fc5a0240b22e2ae890c81640a9a8f5d465d110...9426f2d219b364cd169c83b48a1e610a80e47721)调整客体会话测试。等脚本真正开始运行后再断开连接，避免把握手时的中断误判为运行中断。程序行为与能力对比不变。
 
-[后续 4 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/9426f2d219b364cd169c83b48a1e610a80e47721...ee36e7970b3a567e94e89f2b094440a6f2e4ab25)统一了工作台与命令行的默认 Claude 账号，调整公共链接的浏览器选择和授权后返回终端的条件。见[账号选择](04-agents-and-workbench.md#终端与工作台如何选择账号)和[授权与输入焦点](07-browser-collaboration.md#窗口切换时的授权与粘贴)。Cage 仍为 0.2.7。
+[后续 4 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/9426f2d219b364cd169c83b48a1e610a80e47721...ee36e7970b3a567e94e89f2b094440a6f2e4ab25)统一了工作台与命令行的默认 Claude 账号，调整公共链接的浏览器选择和授权后返回终端的条件。见[账号选择](04-agents-and-workbench.md#终端与工作台如何选择账号)和[授权与输入焦点](07-browser-collaboration.md#窗口切换时的授权与粘贴)。当时 Cage 的版本是 0.2.7。
 
 从 `ee36e797` 到 `368121e6` 的 14 个提交覆盖 Cage #1878 至 #1881。[上游对比](https://github.com/Lee-xeo/Claude-Cage/compare/ee36e7970b3a567e94e89f2b094440a6f2e4ab25...368121e6b49127c3c0f171f75217df87687f9c5a)可查 Firefox 滚轮和崩溃恢复、浏览器应用下载源、软件包安装环境以及版本更新。新增应用源的审核范围见[环境隔离](02-isolation.md#浏览器安装和授权分开核对)。浏览器启动行为见[空间与接管](07-browser-collaboration.md#浏览器启动和恢复)。FayWork 同期复核节点授权、迁盘、项目共享、同用户隔离以及安装包。
 
-从 `368121e6` 到 `42d0afb0` 的 [16 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/368121e6b49127c3c0f171f75217df87687f9c5a...42d0afb0a8814f1a976e8ada5280c4c27b219313)补充了[出口地区冲突诊断](03-network.md#选择网卡和查询地区)、[工作台会话和快捷键](04-agents-and-workbench.md#远程输入与会话恢复)以及[多窗口更新检查](05-architecture.md#版本与升级)。Cage 版本文件仍为 0.2.8-rc。本轮未发现 VM 创建、项目挂载、备份格式或浏览器空间权限发生变化。
+从 `368121e6` 到 `42d0afb0` 的 [16 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/368121e6b49127c3c0f171f75217df87687f9c5a...42d0afb0a8814f1a976e8ada5280c4c27b219313)补充了[出口地区冲突诊断](03-network.md#选择网卡和查询地区)、[工作台会话和快捷键](04-agents-and-workbench.md#远程输入与会话恢复)以及[多窗口更新检查](05-architecture.md#版本与升级)。Cage 当时的版本文件为 0.2.8-rc。这 16 个提交未改变 VM 创建、项目挂载、备份格式或浏览器空间权限。
 
-从 `42d0afb0` 到 `9d3c52fd` 的 [8 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/42d0afb0a8814f1a976e8ada5280c4c27b219313...9d3c52fd95e89740824fb30435f11e6b209f8859)增加了 [Android 任务通知](04-agents-and-workbench.md#手机提醒与审批)，修正了 [Mac 上手选 VPN 的识别](03-network.md#选择网卡和查询地区)，并调整出口探测测试的计时起点。版本仍为 0.2.8-rc。复核了网络、手机与工作台代码，未见磁盘、项目权限或浏览器空间控制变化。
+从 `42d0afb0` 到 `9d3c52fd` 的 [8 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/42d0afb0a8814f1a976e8ada5280c4c27b219313...9d3c52fd95e89740824fb30435f11e6b209f8859)增加了 [Android 任务通知](04-agents-and-workbench.md#手机提醒与审批)，修正了 [Mac 上手选 VPN 的识别](03-network.md#选择网卡和查询地区)，并调整出口探测测试的计时起点。当时的版本是 0.2.8-rc。复核了网络、手机与工作台代码，未见磁盘、项目权限或浏览器空间控制变化。
 
-本次重点核对[恢复前后换盘](01-vm-lifecycle.md#恢复时怎样识别换盘)、[克隆中断和重试](01-vm-lifecycle.md#克隆中断时如何处理)、[私网身份的保留和清理](03-network.md#私网授权)、[新旧引擎共用清单](05-architecture.md#不同版本共用同一组虚拟机)及 [Windows 自选安装目录](05-architecture.md#安装和启动)。另查 Linux 双机拼音输入、便携版挂载和各平台的验证范围，见[分项验收](06-priorities.md)。
+从 `9d3c52fd` 到 `7874043c` 的 [5 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/9d3c52fd95e89740824fb30435f11e6b209f8859...7874043c2d9e6986c0340c751f3b799c6729d563)调整了[中文输入和断线重连](07-browser-collaboration.md#历史记录和文字输入)，修正 WebKit 性能测试的端口、初始账号与终端连接设置。当时的版本是 0.2.8-rc。此次没有改动虚拟机存储、项目挂载或网络出口。
 
-**已发布与开发中。** 0.23.2.6 的[七个安装包](05-architecture.md#安装和启动)已发布，锁定 AVM 0.3.2.93。[选择中断](04-agents-and-workbench.md#选择中断后先核对目标)、[迁盘确认前换目录](01-vm-lifecycle.md#存储故障复验)、[停机超时](01-vm-lifecycle.md#怎样创建和切换)和[中断临时文件](01-vm-lifecycle.md#快照和备份创建中断)仍有已知风险。[图标 B 方案](05-architecture.md#同步上游时的许可和品牌)属于 0.23.2.7 的本地开发，未包含在这次预发布中。
+从 `7874043c` 到 `1e11b3a8` 的 [2 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/7874043c2d9e6986c0340c751f3b799c6729d563...1e11b3a8aceb1ffab53eb9a66696ee1fe70bb63a)限制了[手机回到前台时能恢复的窗口](07-browser-collaboration.md#手机回到前台时可以恢复什么)。当时的版本是 0.2.8-rc。对照了手机端断线、旧输入和授权失效处理。两次更新均未修改 VM 生命周期、目录授权和出站策略。
+
+从 `1e11b3a8` 到 `49c675c8` 的 [30 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/1e11b3a8aceb1ffab53eb9a66696ee1fe70bb63a...49c675c8a010e0b689059ef1fa23bfef14b06098)中，Cage [将版本号改为 0.2.8](https://github.com/Lee-xeo/Claude-Cage/pull/1908)。这次复核[原生浏览器与输入](07-browser-collaboration.md#浏览器在哪里)、[导入时的线路选择](03-network.md#导入时先检查哪条线路)、[代理拒绝和连接回收](03-network.md#代理拒绝和检测网站限流)、[登录超时](04-agents-and-workbench.md#选择工作台或原生终端)、[跨版本启动](05-architecture.md#两个版本同时打开工作台)及[云端镜像](05-architecture.md#云端镜像和显示尺寸)。未发现本地 VM 存储、项目挂载或快照格式变化。
+
+0.23.2.6 重点核对[恢复前后换盘](01-vm-lifecycle.md#恢复时怎样识别换盘)、[克隆中断和重试](01-vm-lifecycle.md#克隆中断时如何处理)、[私网身份的保留和清理](03-network.md#私网授权)、[新旧引擎共用清单](05-architecture.md#不同版本共用同一组虚拟机)及 [Windows 自选安装目录](05-architecture.md#安装和启动)。另查 Linux 双机拼音输入、便携版挂载和各平台的验证范围，见[分项验收](06-priorities.md)。
+
+从 `49c675c8` 到 `133f1f98` 的 [11 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/49c675c8a010e0b689059ef1fa23bfef14b06098...133f1f98df2c811612ec6fc764877f479f46f18d)涉及 23 个文件。当时 Cage 的版本是 0.2.8，重点是[账号窗口切换、焦点和画面更新](07-browser-collaboration.md#浏览器在哪里)及[主机命令调度](04-agents-and-workbench.md#选择工作台或原生终端)。这 11 个提交没有改变 VM 磁盘、项目挂载或出口策略。
+
+从 `133f1f98` 到 `96b3b99b` 的 [4 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/133f1f98df2c811612ec6fc764877f479f46f18d...96b3b99b7bde329655a7a83b10265cfcfad61973)涉及 27 个文件。Cage 将[用户操作插件页面和 Claude 调用工具](04-agents-and-workbench.md#插件页面与工具授权)分开，内置[私网管理](03-network.md#私网授权)仍要授权。
+
+从 `96b3b99b` 到 `5b97e975` 的 [4 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/96b3b99b7bde329655a7a83b10265cfcfad61973...5b97e975d0f0b232d45ba45d2ccb8f421e325576)涉及 28 个文件。Cage [#1947](https://github.com/Lee-xeo/Claude-Cage/pull/1947) 新增[设备资料迁移与停机整盘备份](01-vm-lifecycle.md#设备资料与整盘恢复)。三次更新[合计 19 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/49c675c8a010e0b689059ef1fa23bfef14b06098...5b97e975d0f0b232d45ba45d2ccb8f421e325576)，共改动 76 个文件，当时的版本是 0.2.8。
+
+从 `5b97e975` 到 `f0f94ac8` 的 [7 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/5b97e975d0f0b232d45ba45d2ccb8f421e325576...f0f94ac8d3449430d345106cac16801f51f99bec)涉及 25 个文件。[#1949](https://github.com/Lee-xeo/Claude-Cage/pull/1949) 调整了[迁移后的浏览器恢复](07-browser-collaboration.md#浏览器启动和恢复)和[授权返回原终端](04-agents-and-workbench.md#选择工作台或原生终端)。
 
 <details>
 <summary>0.23.2.3 历史对比和早期方案</summary>
@@ -96,6 +145,7 @@ sh tools/check.sh
 
 | 日期 | FayWork | Cage | 复核结论 |
 | --- | --- | --- | --- |
+| 2026-12-23 | App `cd5a31f0` · AVM `0644738e` | `49c675c8` | 复核 [Cage 0.2.8 的源码变化](https://github.com/Lee-xeo/Claude-Cage/compare/1e11b3a8aceb1ffab53eb9a66696ee1fe70bb63a...49c675c8a010e0b689059ef1fa23bfef14b06098)。更新原生浏览器、网络拒绝与重试、授权和多版本启动的差异。未单独运行 Cage。见[待复验项](06-priorities.md#本轮待复验的差异)。 |
 | 2026-12-21 | App `f3a34847` · AVM `37961756` | `9d3c52fd` | 复核四段版本、引擎拆分、[迁盘与克隆](01-vm-lifecycle.md)、[代理和私网](03-network.md)、[安装及升级](05-architecture.md)、[浏览器空间](07-browser-collaboration.md)。对照 Cage 的节点解析、登录、共享与安装恢复。见[分项验收](06-priorities.md)。 |
 | 2026-12-17 | `cd184566` | `4dcedab2` | 按 [App #37](https://github.com/ceenfay/product-faywork-app/issues/37) 和 [AVM #1](https://github.com/ceenfay/product-faywork-avm/issues/1) 更新[网络目标](03-network.md)与[验收](06-priorities.md)。核对 Cage 的代理链、受管 DNS、联网许可和故障恢复，以及 Claude 与 ChatGPT 官方地区范围。代码基准未变，未新增真实 VM 测试。 |
 | 2026-12-17 | `cd184566` | `4dcedab2` | 在[浏览器篇](07-browser-collaboration.md#一个固定入口三个全页视图)与[验收建议](06-priorities.md)记录三种视图及[动画](07-browser-collaboration.md#动画怎么验收)。原型验证了卡片缩放、返回工作台和后台任务不抢输入。补测[旁观时锁定浏览器窗口](07-browser-collaboration.md#旁观和操作分开)、新增控件默认受保护以及控制条拖动与复位。双方代码基准未变，正式 App 和真实 VM 尚未验收这项交互。 |
