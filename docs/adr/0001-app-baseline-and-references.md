@@ -16,6 +16,10 @@ FayWork 使用 `src/app`（`ceenfay/product-faywork-app`）替代原 `src/cage` 
 
 ## 2026-12-21　两个客户端使用同一版本的引擎
 
-App 的 Desktop 和 Code 均通过 AVM 命令与结构化协议管理新 VM。[版本锁](https://github.com/ceenfay/product-faywork-app/blob/f3a34847bc2dddc91992b479d07cbdecb6b19623/avm.lock.json)指定引擎、协议、各架构归档与客体依赖。安装时核验摘要。更换引擎需更新锁并重新做联合验收。App 保留旧版 Lima 的只读识别、兼容连接和显式接管路径。
+App 的 Desktop 和 Code 均通过 AVM 命令与结构化协议管理新 VM。[版本锁](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/avm.lock.json)指定引擎、协议、各架构归档与客体依赖。安装时核验摘要。更换引擎需更新锁并重新做联合验收。App 保留旧版 Lima 的只读识别、兼容连接和显式接管路径。
 
 AVM 独立维护虚拟机清单、普通工作账号、磁盘、项目授权、节点库和出站策略。工作台后端、浏览器接入和多环境选择归 App 管理。上游参考子模块仍然不参与构建。
+
+## 2026-12-23　兼容性检查
+
+Desktop 和 Code 在可能创建磁盘或启动 VM 前核对引擎支持的操作。协议号相同仍需检查安全停机与联合切换等能力。无法确认能力时，保留查询及其他环境的使用，提示升级。对未完成的归档记录，旧引擎无法解释时拒绝写入。详见[版本兼容性](../cage/05-architecture.md#不同版本共用同一组虚拟机)。
