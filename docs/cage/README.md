@@ -4,17 +4,17 @@ FayWork 在 Antumi 工作台中选择运行环境。Desktop 和 Code 共用 AVM 
 
 ## 当前基准
 
-**2026-12-26** 复核。下列源码链接固定到具体提交。FayWork 版本的前三段跟随上游，第四段为本项目的修订号。App 通过锁文件使用已发布的 AVM。总库的 `res` 只供阅读，检出位置可以早于对比版本。部分实现和验证链接需要相应的私库访问权限。
+**2026-12-30** 复核。下列源码链接固定到具体提交。FayWork 版本的前三段跟随上游，第四段为本项目的修订号。App 通过锁文件使用已发布的 AVM。总库的 `res` 只供阅读，检出位置可以早于对比版本。部分实现和验证链接需要相应的私库访问权限。
 
 | 产品 | 分支 | 版本与证据 | 已核对提交 |
 | --- | --- | --- | --- |
-| FayWork App | `src/app` · ceen | [0.23.2.7](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.7) · [版本锁](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/avm.lock.json) · [Linux 双 VM](https://github.com/ceenfay/product-faywork-app/actions/runs/51426921336/job/158909538620) | [c0e6f255](https://github.com/ceenfay/product-faywork-app/commit/c0e6f255baef212198451737f7e0fd414ea2a8da) |
-| FayWork AVM | `src/avm` · ceen | [0.3.2.111](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.111) | [da5d1e36](https://github.com/ceenfay/product-faywork-avm/commit/da5d1e369a4868bd175513d9507506b7446d62da) |
-| Claude-Cage | `res/cage` · main | [0.2.9 正式版](https://github.com/Lee-xeo/Claude-Cage/releases/tag/v0.2.9) · [版本文件](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/VERSION) · [网络指南](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/network.md) | [e39f2266](https://github.com/Lee-xeo/Claude-Cage/commit/e39f2266d0bea55ace3db52ce59c878055c561f2) |
+| FayWork App | `src/app` · ceen | [0.23.2.14](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.14) · [版本锁](https://github.com/ceenfay/product-faywork-app/blob/4d7bbe8ace2fb082d49f71b9dc896cbc98c17534/avm.lock.json) · [Linux 双 VM](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571540921) | [4d7bbe8a](https://github.com/ceenfay/product-faywork-app/commit/4d7bbe8ace2fb082d49f71b9dc896cbc98c17534) |
+| FayWork AVM | `src/avm` · ceen | [0.3.2.113](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.113) | [062f56d4](https://github.com/ceenfay/product-faywork-avm/commit/062f56d4767d7771185f2f2c8cfaf952ac5e1b66) |
+| Claude-Cage | `res/cage` · main | [0.2.9 正式版](https://github.com/Lee-xeo/Claude-Cage/releases/tag/v0.2.9) · [发布后的主线](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/VERSION) · [网络指南](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/docs/guide/network.md) | [662e4bbc](https://github.com/Lee-xeo/Claude-Cage/commit/662e4bbcba150de19569c1fbe5405ee43d410adb) |
 
 各平台的实测范围见[验收记录](06-priorities.md#本轮实测范围)。
 
-Intel Mac 上的 [Gatekeeper](01-vm-lifecycle.md#macos-的签名与首次打开) 拒绝了两种架构的应用。另请将[宿主配置](02-isolation.md#两款产品并存)放在启用所有者跟踪的卷上。Windows 的命令检查使用模拟发行版，[真实 WSL](06-priorities.md#本轮待复验的差异) 仍需实测。
+Intel Mac 上的 [Gatekeeper](01-vm-lifecycle.md#macos-的签名与首次打开) 拒绝了两种架构的应用。另请将[宿主配置](02-isolation.md#mac-配置盘失去所有权保护)放在启用所有者跟踪的卷上。Windows 的命令检查使用模拟发行版，[真实 WSL](06-priorities.md#本轮待复验的差异) 仍需实测。
 
 ## 按场景比较
 
@@ -30,9 +30,37 @@ Intel Mac 上的 [Gatekeeper](01-vm-lifecycle.md#macos-的签名与首次打开)
 
 ## 本轮变化
 
+[App 0.23.2.14](https://github.com/ceenfay/product-faywork-app/compare/beb45a7d33dd990df57bb8ffb14f07a2c958e2ba...4d7bbe8ace2fb082d49f71b9dc896cbc98c17534)　Android 在启动时按手机收到的顺序处理本地提醒和会话链接。先点 A 再点有效的 B，工作台会留在 B。失效的目标不会清掉前一个有效选择，手动换页后旧查询不会再切回去。这项逻辑已通过源码测试。签名 APK 的首次复测停在系统点击前，详见[手机提醒与审批](04-agents-and-workbench.md#手机提醒与审批)。
+
+[Cage 主线的 13 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/9e6cb8c64b380ae10479b9f672264c1f0e11ca75...662e4bbcba150de19569c1fbe5405ee43d410adb)涉及 88 个文件。版本文件与正式版均为 0.2.9。重点核对了[软件维护临时联网](03-network.md#软件安装时怎样联网)、[域名记录与遥测](03-network.md#域名记录和遥测)、[宿主工具的输出](02-isolation.md#宿主工具能看到什么)和[图形能力](01-vm-lifecycle.md#自动分配与图形能力)。本次仅查源码，未运行 Cage 或改动 FayWork 的网络策略。
+
+[App 0.23.2.13](https://github.com/ceenfay/product-faywork-app/compare/606eb6a8c5166f38944ac7f2ae8e4a6cdb8bd626...beb45a7d33dd990df57bb8ffb14f07a2c958e2ba)　Linux 桌面启动器和窗口使用统一标识。Wayland 下主窗口若一直等不到首次绘制信号，8 秒后会尝试显示一次。手动隐藏、最小化或关闭窗口后不会重新弹出。虚拟机中正在操作的个人页或已接管页会在显示期间保持输入焦点，旁观权限不变。大倍率下，接管状态和移交手机按钮可以随字体宽度换行。双虚拟机复验见 [#66](https://github.com/ceenfay/product-faywork-app/issues/66)。
+
+[App 0.23.2.12](https://github.com/ceenfay/product-faywork-app/compare/3081b7bf2a4e89c514e55174b98134d59fbbf24e...606eb6a8c5166f38944ac7f2ae8e4a6cdb8bd626)　桌面窗口高倍缩放时，浏览器浮窗分行显示状态与操作，保证交还和停止按钮可用。在总览和浏览器空间中，隐藏工作台暂停响应快捷键，返回后仍能编辑任务和评论草稿。浏览时点击用量提醒会等到返回工作台再显示。
+
+[App 0.23.2.11](https://github.com/ceenfay/product-faywork-app/compare/b4d6a0af4f268539ed134e147ad5a412e904601c...3081b7bf2a4e89c514e55174b98134d59fbbf24e)　Android 按电脑区分同号会话的提醒。连续打开多个会话链接时保留最后一个有效选择。等待查询时手动换页，迟到的响应不会再把页面切回去。
+
+[App 0.23.2.10](https://github.com/ceenfay/product-faywork-app/compare/ede20f6169f86bb388d9bfb96abd9dff03526a56...b4d6a0af4f268539ed134e147ad5a412e904601c)　Mac 和 Linux 上运行 `faywork` 时，如果旧路径中的目录变成了文件，命令行会继续查找已安装的桌面应用。有效的登记副本优先，Mac 应用和 Linux AppImage 文件名都可带单引号。
+
+[App 0.23.2.9](https://github.com/ceenfay/product-faywork-app/compare/3e649149ec4742c2851e30d788e99eadd77c9bd0...ede20f6169f86bb388d9bfb96abd9dff03526a56)　Android 调整了单条会话通知的处理时机。[签名包升至此版后](https://github.com/ceenfay/product-faywork-app/actions/runs/52065183821/job/160987259650)，前台点击仍有连接恢复却未订阅目标会话的情况，见 [#50](https://github.com/ceenfay/product-faywork-app/issues/50)。页面重建期间隐藏工作区，等待设置与应用锁就绪。切换电脑时旧页面只能取消自己的订阅。连续点击时最后一次有效选择优先，修复与实测由 [App #59](https://github.com/ceenfay/product-faywork-app/issues/59) 跟踪。
+
+[Cage 主线又合入 8 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/16d6f710e3f22d650c7717ae0aa7380f273b4d97...9e6cb8c64b380ae10479b9f672264c1f0e11ca75)，共改动 15 个文件。正式版仍为 0.2.9。新版会让[空闲音频输出休眠](01-vm-lifecycle.md#空闲时的音频输出)，隐藏窗口时[释放其他分屏的画面连接](07-browser-collaboration.md#手机回到前台时可以恢复什么)。[Windows 私网测试](03-network.md#私网授权)增加了临时主目录检查。
+
+[Cage 主线的 32 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/57a06371030c5f44888fd1afe57af4ba20bf7a00...16d6f710e3f22d650c7717ae0aa7380f273b4d97)涉及 108 个文件。正式版仍为 0.2.9。重点核对[静态地址恢复](03-network.md#如何处理出口变化)、[Windows 共享性能](02-isolation.md#windows-移动共享目录)、[远程工作台](05-architecture.md#cage-的轻量-ssh-客户端)、[手机设置](04-agents-and-workbench.md#手机提醒与审批)和[后台画面](07-browser-collaboration.md#手机回到前台时可以恢复什么)。以下差异来自源码核对。
+
+[App 0.23.2.8](https://github.com/ceenfay/product-faywork-app/compare/c0e6f255baef212198451737f7e0fd414ea2a8da...3e649149ec4742c2851e30d788e99eadd77c9bd0)　Desktop 和 Code 升级至 AVM 0.3.2.113。Mac 配置盘无法保护所有权时，两端都提示保留原文件并恢复权限。工作台清除过期节点列表，无法读取网络状态时显示未知。
+
+Cage 的最新正式版为 [0.2.9](https://github.com/Lee-xeo/Claude-Cage/releases/tag/v0.2.9)。发布后第一轮复核覆盖 [11 个提交，涉及 14 个文件](https://github.com/Lee-xeo/Claude-Cage/compare/e39f2266d0bea55ace3db52ce59c878055c561f2...51ff5816c729d7085dfd7864fa215efef6744616)，版本文件仍为 0.2.9。下文分别核对了[资源采样](01-vm-lifecycle.md#怎样创建和切换)、[宿主地址检查](03-network.md#如何处理出口变化)、[手机重连与终端输入](04-agents-and-workbench.md#远程输入与会话恢复)、[SSH 连接](05-architecture.md#安装和启动)和[浏览器画面](07-browser-collaboration.md#浏览器在哪里)。项目授权和读写挂载的对比结论不变。以上为主线源码核对，未运行 Cage 安装包。
+
+随后又合入 [6 个提交，涉及 26 个文件](https://github.com/Lee-xeo/Claude-Cage/compare/51ff5816c729d7085dfd7864fa215efef6744616...57a06371030c5f44888fd1afe57af4ba20bf7a00)。主线调整了[内存回补](01-vm-lifecycle.md#怎样创建和切换)、[状态栏读取实时速率](03-network.md#如何处理出口变化)和[手机自动接续终端](04-agents-and-workbench.md#手机提醒与审批)。本次变化未涉及 VM 目录挂载、浏览器控制或插件加载。正式版仍为 0.2.9。
+
+[AVM 0.3.2.113](https://github.com/ceenfay/product-faywork-avm/compare/da5d1e369a4868bd175513d9507506b7446d62da...062f56d4767d7771185f2f2c8cfaf952ac5e1b66) 增加了 [Mac 配置盘的权限检查](02-isolation.md#mac-配置盘失去所有权保护)。配置盘忽略文件所有权时，AVM 会拒绝导入节点和启动 VM，仍能查看原有环境、核实本次启动并正常关机。升级前已启动的后台进程沿用旧规则，正常关机再启动后才会用新检查。
+
+### 前次发布与上游对照
+
 [App 0.23.2.7](https://github.com/ceenfay/product-faywork-app/compare/f3a34847bc2dddc91992b479d07cbdecb6b19623...c0e6f255baef212198451737f7e0fd414ea2a8da) 与 [AVM 0.3.2.111](https://github.com/ceenfay/product-faywork-avm/compare/37961756f9eac2b59e8a0c88e16deddcddc6d7da...da5d1e369a4868bd175513d9507506b7446d62da)补上了[中断后恢复环境选择](04-agents-and-workbench.md#选择中断后先核对目标)、[迁盘前复查目录和磁盘能力](01-vm-lifecycle.md#存储故障复验)、[停机超时保留现场](01-vm-lifecycle.md#怎样创建和切换)与[未完成快照和备份的确认清理](01-vm-lifecycle.md#快照和备份创建中断)。桌面、托盘和 Android 改用[叠窗图标](05-architecture.md#同步上游时的许可和品牌)，升级保留应用身份。另查手机切换连接、旧版共存、浏览器接管、项目授权和断网保护。各平台的实测与待验项见[验收记录](06-priorities.md)。
 
-从 `f0f94ac8` 到 `e39f2266` 的 [138 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/f0f94ac8d3449430d345106cac16801f51f99bec...e39f2266d0bea55ace3db52ce59c878055c561f2)涉及 395 个文件。Cage 在 2026-12-25 发布[0.2.9 正式版](https://github.com/Lee-xeo/Claude-Cage/releases/tag/v0.2.9)，标签指向 [`f39d63bc`](https://github.com/Lee-xeo/Claude-Cage/commit/f39d63bc704663969970783bc28947da7357ab8a)。主线合并提交是 `e39f2266`，两者的源码树相同。已核对发布记录和标签，未下载或运行 Cage 的安装包及插件。相对上次对照基线 [`49c675c8`](https://github.com/Lee-xeo/Claude-Cage/compare/49c675c8a010e0b689059ef1fa23bfef14b06098...e39f2266d0bea55ace3db52ce59c878055c561f2) 累计 164 个提交、450 个文件。
+从 `f0f94ac8` 到 `e39f2266` 的 [138 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/f0f94ac8d3449430d345106cac16801f51f99bec...e39f2266d0bea55ace3db52ce59c878055c561f2)涉及 395 个文件。Cage 在 2026-12-25 发布[0.2.9 正式版](https://github.com/Lee-xeo/Claude-Cage/releases/tag/v0.2.9)，标签指向 [`f39d63bc`](https://github.com/Lee-xeo/Claude-Cage/commit/f39d63bc704663969970783bc28947da7357ab8a)。当时的主线合并提交是 `e39f2266`，两者的源码树相同。已核对发布记录和标签，未下载或运行 Cage 的安装包及插件。相对上次对照基线 [`49c675c8`](https://github.com/Lee-xeo/Claude-Cage/compare/49c675c8a010e0b689059ef1fa23bfef14b06098...e39f2266d0bea55ace3db52ce59c878055c561f2) 累计 164 个提交、450 个文件。
 
 本轮重点是[本机 Camoucat 与 VM 内 Chromium](07-browser-collaboration.md#浏览器在哪里)、[应用分身和 SSH 账号迁移](01-vm-lifecycle.md#设备资料与整盘恢复)、[按来源设置节点 DNS](03-network.md#选择网卡和查询地区)以及[手机独立配对](04-agents-and-workbench.md#选择工作台或原生终端)。
 
@@ -46,7 +74,7 @@ FayWork 本轮核对[停机确认的有效期](01-vm-lifecycle.md#怎样创建�
 
 ### AVM 版本与本轮改动
 
-App 只锁定 0.3.2.111。表中保留每次修正首次发布的版本与合入 `ceen` 后的构建记录。
+App 0.23.2.7 锁定 0.3.2.111。从 0.23.2.8 起，[App #60](https://github.com/ceenfay/product-faywork-app/pull/60) 将引擎升级至 0.3.2.113。表中保留每次修正首次发布的版本与合入 `ceen` 后的构建记录。
 
 | GitHub 版本 | 变化 | 合入提交 | 自托管构建 |
 | --- | --- | --- | --- |
@@ -54,6 +82,7 @@ App 只锁定 0.3.2.111。表中保留每次修正首次发布的版本与合入
 | [0.3.2.105](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.105) | [#22](https://github.com/ceenfay/product-faywork-avm/pull/22) 地区网站限流后再超时即撤销旧许可 | [d1b299de](https://github.com/ceenfay/product-faywork-avm/commit/d1b299de7e4cd591f0f7b75d94b8f377fda2c162) | [四平台](https://github.com/ceenfay/product-faywork-avm/actions/runs/51360418363) |
 | [0.3.2.109](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.109) | [#24](https://github.com/ceenfay/product-faywork-avm/pull/24) 核对新建与迁盘所选的目录及宗卷 | [915f8b23](https://github.com/ceenfay/product-faywork-avm/commit/915f8b23d34e56e92a72cbc0aea40e9e298f552f) | [四平台](https://github.com/ceenfay/product-faywork-avm/actions/runs/51380724619) |
 | [0.3.2.111](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.111) | [#26](https://github.com/ceenfay/product-faywork-avm/pull/26) 加密 DNS 明确失败再超时时撤销旧许可 | [da5d1e36](https://github.com/ceenfay/product-faywork-avm/commit/da5d1e369a4868bd175513d9507506b7446d62da) | [四平台](https://github.com/ceenfay/product-faywork-avm/actions/runs/51386512690) |
+| [0.3.2.113](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.113) | [#27](https://github.com/ceenfay/product-faywork-avm/pull/27) 验证宿主配置卷和子目录的所有权，保留普通关机和原位置恢复 | [062f56d4](https://github.com/ceenfay/product-faywork-avm/commit/062f56d4767d7771185f2f2c8cfaf952ac5e1b66) | [四平台](https://github.com/ceenfay/product-faywork-avm/actions/runs/51943453886) |
 
 每次发布均核对了六个引擎包的摘要。Linux ARM64 和 Windows ARM64 来自交叉编译，未在对应架构设备上运行。
 
@@ -145,6 +174,37 @@ sh tools/check.sh
 
 | 日期 | FayWork | Cage | 复核结论 |
 | --- | --- | --- | --- |
+| 2026-12-30 | App `4d7bbe8a` · AVM `062f56d4` | `662e4bbc` | [0.23.2.14 预发布](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.14) 的 7 份安装文件、内置引擎、Code 和签名状态已复核。分平台结果见[本轮实测](06-priorities.md#本轮实测范围)。 |
+| 2026-12-29 | App `4d7bbe8a` · AVM `062f56d4` | `662e4bbc` | 复核八份文档，补录[同号会话](https://github.com/ceenfay/product-faywork-app/issues/61#issuecomment-8186322505)、[授权项目参数](https://github.com/ceenfay/product-faywork-app/issues/47#issuecomment-8185670393)和[浏览器控制权交接](https://github.com/ceenfay/product-faywork-app/issues/69#issuecomment-8187401369)。VM、隔离和网络基准未变。 |
+| 2026-12-29 | App `4d7bbe8a` · AVM `062f56d4` | `662e4bbc` | [App #68](https://github.com/ceenfay/product-faywork-app/pull/68) 核对 Android 本地提醒与会话链接交错到达、失效配对和手动换页。引擎未变，Cage 变化见同日单独复核。 |
+| 2026-12-29 | App `beb45a7d` · AVM `062f56d4` | `662e4bbc` | 补录 [Linux 首窗与托盘](https://github.com/ceenfay/product-faywork-app/issues/57#issuecomment-8184461538)、[两端浏览器复验](https://github.com/ceenfay/product-faywork-app/issues/35#issuecomment-8184465271)。复核八份文档，VM 管理、隔离、网络和 Agent 执行结论不变。 |
+| 2026-12-29 | App `beb45a7d` · AVM `062f56d4` | `662e4bbc` | 对照软件安装、DNS、宿主权限、命令行、图形与桌面日志。项目挂载、迁盘和浏览器空间归属结论不变。 |
+| 2026-12-29 | App `beb45a7d` · AVM `062f56d4` | `9e6cb8c6` | [0.23.2.13 预发布](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.13) 的 7 份安装文件、内置引擎、Code 和签名状态已复核。分平台结果见[本轮实测](06-priorities.md#本轮实测范围)。 |
+| 2026-12-29 | App `beb45a7d` · AVM `062f56d4` | `9e6cb8c6` | [App #67](https://github.com/ceenfay/product-faywork-app/pull/67) 核对 Linux 启动器、Wayland 首次显示和 VM 的浏览器输入。引擎和 Cage 源码基准未变。 |
+| 2026-12-29 | App `606eb6a8` · AVM `062f56d4` | `9e6cb8c6` | [0.23.2.12 预发布](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.12) 的 7 份安装文件、内置引擎、Code 和签名状态已复核。分平台结果见[本轮实测](06-priorities.md#本轮实测范围)。 |
+| 2026-12-28 | App `3081b7bf` · AVM `062f56d4` | `9e6cb8c6` | [Android 单条提醒](https://github.com/ceenfay/product-faywork-app/issues/50#issuecomment-8154435243)。两种旧版升级后，共六次通知栏点击均进入目标会话。Cage 的后台提醒结论不变。 |
+| 2026-12-28 | App `606eb6a8` · AVM `062f56d4` | `9e6cb8c6` | [App #65](https://github.com/ceenfay/product-faywork-app/pull/65) 核对双语控制条的高倍缩放、快捷键归属、草稿和用量提醒。引擎和 Cage 源码基准未变。 |
+| 2026-12-28 | App `3081b7bf` · AVM `062f56d4` | `9e6cb8c6` | [复核两份 APK 的通知判断](04-agents-and-workbench.md)，另记 0.23.2.9 的[状态栏图标复验](05-architecture.md)。Cage 的工作台对比结论不变。 |
+| 2026-12-28 | App `3081b7bf` · AVM `062f56d4` | `9e6cb8c6` | [旧版升级后的系统通知](https://github.com/ceenfay/product-faywork-app/actions/runs/52297239244/job/161735356045)。三种状态都能打开指定会话。保留 0.23.2.9 的失败记录，Cage 移动端范围未变。 |
+| 2026-12-28 | App `3081b7bf` · AVM `062f56d4` | `9e6cb8c6` | [0.23.2.11 预发布](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.11) 的 7 份安装文件、内置引擎、Code 和签名状态已复核。分平台结果见[本轮实测](06-priorities.md#本轮实测范围)。 |
+| 2026-12-28 | App `3081b7bf` · AVM `062f56d4` | `9e6cb8c6` | [App #64](https://github.com/ceenfay/product-faywork-app/pull/64) 核对同号会话、连续有效链接与等待时的手动选择。引擎和 Cage 源码基准未变。 |
+| 2026-12-28 | App `b4d6a0af` · AVM `062f56d4` | `9e6cb8c6` | [Code 切换已打开的 Desktop](https://github.com/ceenfay/product-faywork-app/actions/runs/52307184184/job/161768419899)。本机与 VM 的选择双向同步，原来宾持续运行。Cage 命令行与切换结论未变。 |
+| 2026-12-28 | App `b4d6a0af` · AVM `062f56d4` | `9e6cb8c6` | [补测 Code 与后装的 Desktop](05-architecture.md#023210-安装和升级复验)。切到本机及退出桌面不影响原 VM。Cage 的命令行和切换结论未变。 |
+| 2026-12-28 | App `b4d6a0af` · AVM `062f56d4` | `9e6cb8c6` | [补测桌面安装和升级](05-architecture.md#023210-安装和升级复验)。核对 Linux 命令入口、AppImage 真实挂载与 Windows 受限测试。Cage 的安装方式和终端边界结论不变。 |
+| 2026-12-28 | App `b4d6a0af` · AVM `062f56d4` | `9e6cb8c6` | 复核静音时的资源使用、隐藏分屏和私网测试。项目共享、代理出口与授权范围沿用原结论。 |
+| 2026-12-28 | App `b4d6a0af` · AVM `062f56d4` | `16d6f710` | [0.23.2.10 预发布](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.10) 的 7 份安装文件、内置引擎、Code 和签名状态已复核。分平台结果见[本轮实测](06-priorities.md#本轮实测范围)。 |
+| 2026-12-27 | App `b4d6a0af` · AVM `062f56d4` | `16d6f710` | [AVM #1](https://github.com/ceenfay/product-faywork-avm/issues/1) 保留系统账号内共用 VM。[App #59](https://github.com/ceenfay/product-faywork-app/issues/59) 确认连续点击时以最后一次有效选择为准，签名包仍需复验。 |
+| 2026-12-27 | App `b4d6a0af` · AVM `062f56d4` | `16d6f710` | [App #63](https://github.com/ceenfay/product-faywork-app/pull/63) 核对 Mac 与 Linux 桌面入口、已移动的副本和路径引号。引擎和 Cage 源码基准未变。 |
+| 2026-12-27 | App `ede20f61` · AVM `062f56d4` | `16d6f710` | [0.23.2.9 预发布](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.9) 的 7 份安装文件、内置引擎、Code 和签名状态已复核。分平台结果见[本轮实测](06-priorities.md#本轮实测范围)。 |
+| 2026-12-27 | App `ede20f61` · AVM `062f56d4` | `16d6f710` | [App #62](https://github.com/ceenfay/product-faywork-app/pull/62) 核对 Android 单条会话通知、页面交接、锁屏和配对撤销。引擎和 Cage 源码基准未变。 |
+| 2026-12-27 | App `3e649149` · AVM `062f56d4` | `16d6f710` | [0.23.2.8 预发布](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.8) 的 7 份安装文件、内置引擎、Code 和签名状态已复核。分平台结果见[本轮实测](06-priorities.md#本轮实测范围)。 |
+| 2026-12-27 | App `3e649149` · AVM `062f56d4` | `16d6f710` | [环境选择](https://github.com/ceenfay/product-faywork-app/issues/36#issuecomment-8109918560)核对中断、并发和跨卷恢复。[网络控制](https://github.com/ceenfay/product-faywork-app/issues/37#issuecomment-8109917172)核对手动暂停、到期及迟到的复查结果。Cage 基准未变。 |
+| 2026-12-27 | App `3e649149` · AVM `062f56d4` | `16d6f710` | 补查 [Code 命令转发](04-agents-and-workbench.md#选择中断后先核对目标)、[Linux ARM64 容器](05-architecture.md#02327-安装包实测)和[隐藏看板的快捷键](07-browser-collaboration.md#谁能操作)。Cage 基准未变。 |
+| 2026-12-27 | App `3e649149` · AVM `062f56d4` | `16d6f710` | [上游对比](#本轮变化)区分节点绑定与静态地址恢复，补查共享、SSH、手机和浏览器。 |
+| 2026-12-26 | App `3e649149` · AVM `062f56d4` | `57a06371` | [App #60](https://github.com/ceenfay/product-faywork-app/pull/60) 核对 Mac 配置所有权、导入提示和网络状态。引擎和 Cage 源码基准未变。 |
+| 2026-12-26 | App `c0e6f255` · AVM `062f56d4` | `57a06371` | [Cage 主线](#本轮变化)补查来宾内存、速率采样和手机自动恢复的边界。修正普通关机回执与双机终端的验证范围。 |
+| 2026-12-26 | App `c0e6f255` · AVM `062f56d4` | `51ff5816` | Cage 发布后的[主线变化](https://github.com/Lee-xeo/Claude-Cage/compare/e39f2266d0bea55ace3db52ce59c878055c561f2...51ff5816c729d7085dfd7864fa215efef6744616)。核对手机重连、SSH 等待、终端输入、资源及画面采样和宿主地址识别。复核 AVM 地区表与挂载边界。 |
+| 2026-12-26 | App `c0e6f255` · AVM `062f56d4` | `e39f2266` | [配置盘权限](02-isolation.md#mac-配置盘失去所有权保护)、旧 VM 的查看与停机、子目录单独挂载及恢复。另查 [Windows 的 WSL 环境](06-priorities.md#本轮待复验的差异)和[浏览器输入与交还](07-browser-collaboration.md#谁能操作)。 |
 | 2026-12-23 | App `cd5a31f0` · AVM `0644738e` | `49c675c8` | 复核 [Cage 0.2.8 的源码变化](https://github.com/Lee-xeo/Claude-Cage/compare/1e11b3a8aceb1ffab53eb9a66696ee1fe70bb63a...49c675c8a010e0b689059ef1fa23bfef14b06098)。更新原生浏览器、网络拒绝与重试、授权和多版本启动的差异。未单独运行 Cage。见[待复验项](06-priorities.md#本轮待复验的差异)。 |
 | 2026-12-21 | App `f3a34847` · AVM `37961756` | `9d3c52fd` | 复核四段版本、引擎拆分、[迁盘与克隆](01-vm-lifecycle.md)、[代理和私网](03-network.md)、[安装及升级](05-architecture.md)、[浏览器空间](07-browser-collaboration.md)。对照 Cage 的节点解析、登录、共享与安装恢复。见[分项验收](06-priorities.md)。 |
 | 2026-12-17 | `cd184566` | `4dcedab2` | 按 [App #37](https://github.com/ceenfay/product-faywork-app/issues/37) 和 [AVM #1](https://github.com/ceenfay/product-faywork-avm/issues/1) 更新[网络目标](03-network.md)与[验收](06-priorities.md)。核对 Cage 的代理链、受管 DNS、联网许可和故障恢复，以及 Claude 与 ChatGPT 官方地区范围。代码基准未变，未新增真实 VM 测试。 |

@@ -49,6 +49,8 @@ Cage 的[云端模式](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea
 
 **旧引擎兼容。** 同一提交的开发入口依次连接 AVM 0.3.2.55、0.3.2.93、0.3.2.100 和 0.3.2.111。旧引擎不支持安全停机、未完成归档处理、私网或启动身份校验的对应操作时，共 42 次明确拒绝。另有 16 次查询和帮助正常返回。这两组测试均未启动 VM，也未从公共 npm 安装。
 
+**项目授权与命令参数。** [AVM 0.3.2.113 的命令行复验](https://github.com/ceenfay/product-faywork-app/issues/47#issuecomment-8185670393)先选中 B，只给 A 授权临时项目。指定 A 执行 `run docker run --rm …` 或 `run -- docker run --rm …`，来宾记录器都收到了原样的 `--rm`、工作目录和标准输入。把 `--rm` 放到 AVM 全局参数里会在启动前被拒绝。B 未启动，当前选择和项目文件都没变。这轮没有启动 Docker，容器删除行为仍待实测。
+
 **本机命令。** Intel Mac 上另验 36 次。用命令替身测试 Claude Code、Codex、Shell 和自定义命令共 10 次。长输入每次原样传递 262,408 字节，保留中文、空参数、标准错误和退出码 23。18 次预期拒绝中，有 4 次指定不存在的 VM，均不回退到本机。无效的当前环境设置仅在隔离目录下留下权限为 `0700` 的空目录，当前选择不变。另有 4 次读取和 4 次版本或帮助检查。未运行真实模型。
 
 在 Intel Mac 上用合入版 FayWork Code 0.23.2.6 与 AVM 0.3.2.93 比对 164 组命令。直接运行 AVM 与经 `faywork avm` 转发的退出码、标准输出和错误输出逐项相同。143 组覆盖版本、别名、帮助、缺目标和错误参数，另 21 组覆盖私网、诊断等入口。Code 自身 6 种帮助与版本写法也都可用。使用独立空目录，未连接外部服务或启动 VM。
@@ -61,6 +63,10 @@ Cage 还调整了[终端登录链接](https://github.com/Lee-xeo/Claude-Cage/blo
 
 Cage 的[侧栏](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/workspace-sidebar.jsx)将终端操作收进菜单，并调整弹出位置。[会话自动命名](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/cli_channel.py)会优先提取粘贴内容之后的请求，只有粘贴内容时才取其开头。手工标题和原消息保留。这些变化属于 Cage 的工作台交互，FayWork 继续沿用 Antumi 的工作台与任务。
 
+### 命令行与账号日志
+
+Cage 为关闭部分遥测提供两个独立的[配置项](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/internal/cage/config.go#L73-L100)。其中一个通过客体配置向 [Claude Code 启动环境](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/internal/cage/claude-account.py#L97-L134)补充遥测与错误报告变量，已有变量优先。另一个由[出口网关处理](03-network.md#域名记录和遥测)。这不能保证其他命令行工具也会遵循相同设置。FayWork 的插件、技能和 MCP 仍在所选环境中按各工具的设置运行。
+
 ### 插件页面与工具授权
 
 Cage [#1944](https://github.com/Lee-xeo/Claude-Cage/pull/1944) 将两类使用方式分开。关闭「允许 Claude 使用这台电脑」后，仍能打开已启用的插件页面，查看状态浮窗。[工作台](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/host_tools.go)会保留页面绑定的服务。[调用前](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/host_tools_views.go)要核对当前页面和运行中的服务是否匹配。对宿主插件的操作还要求受信任的桌面窗口。
@@ -71,17 +77,49 @@ FayWork 沿用 Antumi 的扩展体系。复核时，分别检查用户打开面�
 
 ### 远程输入与会话恢复
 
+Cage 主线的[终端输入修正](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/ui/scripts/prepare-xterm.mjs#L22-L46)让已选的中文候选词、直接输入的标点先于下一次按键送进终端。可用连续选词、标点后按回车及退格复验，检查是否漏字或多删一个字。这里处理的是 xterm，网页输入和交还控制另见[浏览器验证](07-browser-collaboration.md#历史记录和文字输入)。
+
 Cage 的[项目会话排序](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/session-order.mjs)保留跨目录的顺序。[分屏恢复](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/workspace-layout.js)等待新的终端清单，避免提前清掉另一窗口保存的布局。归档列表变化时，[已失效的删除确认](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/cli-sessions.jsx)会撤销。FayWork 复验跨环境切换时也要检查终端和选择归属，尤其是旧窗口尚未关闭、任务仍在运行的情况。
 
 Cage 还修改了[非拉丁键盘的远程快捷键](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/guest-keys.mjs)，并在[工作台指南](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/workbench.md)说明从外部终端给 Claude Code 传图的方式。FayWork 浏览器的旁观限制与终端输入分别验收，不能用远程桌面的快捷键结果推断浏览器已通过。
 
 ### 手机提醒与审批
 
+**本地提醒和会话链接交错到达。** 从 [0.23.2.14](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.14) 起，Android 按手机[收到点击的顺序](https://github.com/ceenfay/product-faywork-app/blob/4d7bbe8ace2fb082d49f71b9dc896cbc98c17534/packages/mobile/modules/android/android/src/main/java/app/antumi/android/ConversationTapOrder.kt)核对配对和会话。先点电脑 A 的本地提醒，再打开电脑 B 的有效链接，即使 A 的提醒在读取前被清除，工作台仍会留在 B。如果 B 的链接损坏或电脑已解绑，就保留仍然有效的 A。从图标启动后立即打开链接、或在加载期间连续打开两条链接时，也优先处理最后一次有效选择。等待期间手动换页时，旧查询不会把页面切回去。系统回收后台进程后，从图标重新打开应用时会忽略旧任务带回的历史会话链接。
+
+[配对缓存](https://github.com/ceenfay/product-faywork-app/blob/4d7bbe8ace2fb082d49f71b9dc896cbc98c17534/docs/MOBILE.md)只在应用私有目录保存电脑公钥摘要和配对时间，不保存链接或聊天内容。首次升级还没有缓存时，本地提醒和会话链接两个入口各自最多暂存 64 台不同电脑的候选目标。打开会话前仍会核对当前配对。
+
+本轮[手机端源码检查](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571464170)通过 638 项。12 月 30 日用签名 APK 和 Android 16 模拟器[首次复测交错点击](https://github.com/ceenfay/product-faywork-app/actions/runs/52568261784/job/162654161258)，两台测试电脑都已配对，测试工具未能确定第一条通知的可点击区域。[另一轮单条复测](https://github.com/ceenfay/product-faywork-app/actions/runs/52571926536/job/162666948100)记录了当前会话静音和另一台电脑的独立通知，也停在点击前。两轮都未测到点击后的会话归属，后续结果见 [App #59](https://github.com/ceenfay/product-faywork-app/issues/59)。
+
+**0.23.2.11 至 0.23.2.13 的连续点击。** [Android 入口](https://github.com/ceenfay/product-faywork-app/blob/3081b7bf2a4e89c514e55174b98134d59fbbf24e/packages/mobile/src/App.tsx)处理启动链接和后续会话链接时，若先点 A 再点有效的 B，最后应留在 B。无法解析或没有配对的链接不会清除前一个有效选择。已读的旧提醒不会在解锁或重连后抢回页面。尚未读出的本地提醒和外部链接没有共同的点击时钟，仅看回调先后不能还原两次实际点击的顺序。系统通知验收另见 [App #59](https://github.com/ceenfay/product-faywork-app/issues/59)。
+
+**安装包中的通知判断。** 核对 [0.23.2.11](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.11) 的两份签名 APK，工作台把电脑和会话两个标识传给 Android。任一标识为空，原生端就清空正在查看的会话。进入后台也会清空。以上是对打包代码的静态复查，原人工复核项仍待确认。
+
+**单条通知唤回。** 两台独立的 Android 16 ARM64 模拟器分别从 [0.23.2.3](https://github.com/ceenfay/product-faywork-app/actions/runs/52297239244/job/161735356045) 和 [0.23.2.7](https://github.com/ceenfay/product-faywork-app/actions/runs/52307621161/job/161770295829) 升级到 0.23.2.11，都保留了应用 UID、SSH 身份、配对、通知权限和原推送登记。每台在前台、冷启动、后台各点一次系统通知，页面、电脑和订阅均指向目标会话。每台另两次投递分别验证当前会话静音、电脑不匹配时不提示。使用发布签名 APK、隔离模拟器与本地分发器。
+
+**不同电脑上的同号会话。** 从 [0.23.2.11](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.11) 起，Android 按配对电脑和会话共同识别正在查看的页面。看 A 的会话 X 时，B 的 X 仍能提醒。点开 B 已过期的任务时，先回到 B 的列表，旧页面不会继续替 B 订阅。若你在等待时已经改选，旧响应不会改回原页面。手动换到另一台电脑后，迟到的本地点击结果也不会切回原电脑。升级前留在通知栏的旧卡片可能与新卡片并列。见 [App #61](https://github.com/ceenfay/product-faywork-app/issues/61)。
+
+[全新安装](https://github.com/ceenfay/product-faywork-app/actions/runs/52466405059/job/162307791630)和[从 0.23.2.9 覆盖升级](https://github.com/ceenfay/product-faywork-app/actions/runs/52474023257/job/162333020884)都用 0.23.2.11 正式签名包，在 Android 16 ARM64 模拟器上各投递 7 次、点击 3 次。两次都触发了系统自动分组。查看 A 时，B 的同号会话仍能提醒。回到列表后，同时保留两张卡片，更新 A 后仍能依次点开 A、B，并核对页面和订阅。两台电脑使用独立测试配对，推送服务在本地运行。
+
+**先点提醒，再手动换页。** [0.23.2.11 的复测](https://github.com/ceenfay/product-faywork-app/actions/runs/52520653253)在读取本地提醒时暂停三次。两次已手动改选，恢复后都留在新页面。一次未改选，打开了原目标。前面三轮在识别系统通知卡片时停止，未计入通过次数。[App #61](https://github.com/ceenfay/product-faywork-app/issues/61#issuecomment-8186322505) 已关闭。
+
+**从手机设置返回。** Cage 的 [Android 和 iOS 客户端](https://github.com/Lee-xeo/Claude-Cage/blob/16d6f710e3f22d650c7717ae0aa7380f273b4d97/mobile/README.md#L124-L126)可从工作台打开手机本机的设置，返回时回到原工作台。[旧客户端](https://github.com/Lee-xeo/Claude-Cage/blob/16d6f710e3f22d650c7717ae0aa7380f273b4d97/ui/src/mobile-cli/main.jsx#L323-L342)缺少对应能力时仍走会话设置。FayWork 需分别验证从设置返回原页面和点通知转到目标会话。两台电脑可能有相同的会话编号，验收时同时核对电脑和会话。
+
+**重连保留什么？** Cage 主线在[重新连接已配对电脑](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/mobilelink/nativeclient/client.go#L117-L159)时沿用设备密钥，重新签发[有效期约 24 小时的证书](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/remotelink/link.go#L84-L99)。重连本身不发送工作台操作。对照 FayWork 时，先核实原配对恢复，再单独核实点击的通知指向哪台电脑、哪个会话，以及原权限是否仍有效。
+
+**手机能自动接续已退回命令行的终端吗？** Cage 在[自动接续](https://github.com/Lee-xeo/Claude-Cage/blob/57a06371030c5f44888fd1afe57af4ba20bf7a00/internal/workbench/terminal_service.go#L557-L571)时会保留仍在运行的用户 Shell，避免向里面输入命令或反复新开终端。这个状态、Claude Code 尚未授权及需要重新登录都会[返回 422](https://github.com/Lee-xeo/Claude-Cage/blob/57a06371030c5f44888fd1afe57af4ba20bf7a00/internal/workbench/mobile_cli_http.go#L168-L179)，等待用户处理。FayWork 的手机会话通知通过工作台网关打开对应的聊天。核对时要检查电脑、会话和当前连接的订阅，不能用终端仍在运行推断通知已成功打开。
+
 Cage 新增可选的 [Android 任务通知](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/mobile.md#android-任务通知)。后台保持加密连接，可以分别开启完成和审批提醒。通知只显示状态，点开后重新核对电脑与会话权限，审批要回到会话内完成。[事件游标](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/mobilelink/notifications.go)按连接保存，重新获权时从当前进度开始，避免重发旧事件。
 
-FayWork 在 Android 上支持 [UnifiedPush](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/push.ts)，由手机上的分发器接收推送。每台配对电脑单独注册。[通知跳转](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/conversation-notifications.ts)核对电脑标识、配对时间和暂停状态，在异步查询前后各检查一次。FayWork [系统通知](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/modules/push/android/src/main/java/app/antumi/push/PushNotifications.kt)可显示标题，锁屏内容受系统隐私设置影响。两者对后台连接、通知内容和手机耗电的取舍不同。验收时要检查断线、重新配对和同名任务，避免从旧通知进入错误的环境。
+FayWork 在 Android 上支持 [UnifiedPush](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/push.ts)，由手机上的分发器接收推送。每台配对电脑单独注册。普通会话推送按链接中的电脑和会话查找当前配对。带配对时间的[本地会话通知](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/conversation-notifications.ts)会在异步查询前后分别核对电脑标识、配对时间和提醒设置。FayWork [系统通知](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/modules/push/android/src/main/java/app/antumi/push/PushNotifications.kt)可显示标题，锁屏内容受系统隐私设置影响。两者对后台连接、通知内容和手机耗电的取舍不同。验收时要检查断线、重新配对和同名任务，避免从旧通知进入错误的环境。
 
-**Android 冷启动遇到两条会话链接。** 手机先通过 A 的链接启动，随后收到 B 的链接。配对列表尚未读完时，B 可能被丢弃。若 B 已打开，迟到的 A 仍可能把手机切回旧会话。[App #59](https://github.com/ceenfay/product-faywork-app/issues/59)记录了[手机入口](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/App.tsx)在七种事件顺序中的四种失败。[扩大复验](https://github.com/ceenfay/product-faywork-app/issues/59#issuecomment-8009253649)后，0.23.2.6 和 0.23.2.7 候选的 19 组结果逐项一致。候选的手机代码与合入版相同。假设最后一个有效目标优先，每版有 8 组符合、11 组不符。
+**从 0.23.2.9 起，点一条推送时会发生什么？** [手机入口](https://github.com/ceenfay/product-faywork-app/blob/ede20f6169f86bb388d9bfb96abd9dff03526a56/packages/mobile/src/App.tsx)等配对列表加载并回到前台，核对电脑和会话。页面重建期间先等待设置与应用锁就绪。带配对时间的本地会话提醒还会在查询前后复核配对和提醒设置，失效的目标会被忽略。解除 A 的配对时点开 B 的通知，A 的清理只处理原配对，保留 B 的连接。切换电脑时旧页面只会释放自己持有的订阅。
+
+**连续点击应该打开哪个会话？** 按 [App #59](https://github.com/ceenfay/product-faywork-app/issues/59)，如果先点 A 的通知启动应用，再点有效的 B，最后应停在 B。A 的启动链接读取较晚也不能抢回页面。其他产品的链接、格式错误的链接或来自未配对电脑的请求都不能覆盖有效选择。验收要同时核对页面、当前电脑和实际订阅，分别测试同一窗口和窗口重建。
+
+**0.23.2.9 的签名包复验。** 在一台隔离的 [Android 16 ARM64 模拟器](https://github.com/ceenfay/product-faywork-app/actions/runs/52065183821/job/160987259650)上，从 0.23.2.3 升级后，应用 UID、SSH 身份、原配对、推送权限和登记均保留。前台收到一条会话推送，点一次后通知消失、连接恢复。等待结束时仍未收到目标会话的订阅请求，无法从页面读到目标聊天。这轮停在第一个前台用例，未测到后台、冷启动和从 0.23.2.7 升级。该轮用的是本地分发器与测试电脑。
+
+**0.23.2.7 的冷启动和连续链接。** 手机先通过 A 的链接启动，随后收到 B 的链接。配对列表尚未读完时，B 可能被丢弃。若 B 已打开，迟到的 A 仍可能把手机切回旧会话。[App #59](https://github.com/ceenfay/product-faywork-app/issues/59)记录了[手机入口](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/App.tsx)在七种事件顺序中的四种失败。[扩大复验](https://github.com/ceenfay/product-faywork-app/issues/59#issuecomment-8009253649)后，0.23.2.6 和 0.23.2.7 候选的 19 组结果逐项一致。候选的手机代码与合入版相同。按已确认的点击顺序规则，每版有 8 组符合、11 组不符。
 
 切到另一台电脑时，旧链接可能引发第三次连接。同一台电脑也可能保持原连接却退回旧会话。组件卸载后仍有迟到的链接触发跳转，读取启动链接失败时未继续读取通知。这里模拟了系统事件与传输层，无法判断真机上的发生率，也不能解释 [App #50](https://github.com/ceenfay/product-faywork-app/issues/50) 的单条通知唤回失败。
 
@@ -99,6 +137,8 @@ FayWork 在 Android 上支持 [UnifiedPush](https://github.com/ceenfay/product-f
 
 在 Desktop 或 `faywork env current` 中选择受管 VM，会同时更新工作台默认目标和 AVM 当前虚拟机。切换未确认就退出时，重新打开或查询会尽量恢复此前的目标。如果另一个终端随后单独选了 C，恢复不会改回 A。原 VM 已删除时，也不会自动选中另一台同名 VM。切到本机、WSL 或 SSH 后，AVM 继续记住之前的虚拟机。
 
+从 [Code 切换窗口](https://github.com/ceenfay/product-faywork-app/actions/runs/52307184184/job/161768419899)时，已打开的 Desktop 跟随命令行显示本机或原 VM。Linux 0.23.2.10 在两次切换中保持同一窗口。切到本机后，`faywork avm current` 仍指向原 VM，来宾内的命令可以继续运行。
+
 如有疑问，先运行 `faywork env current` 和 `faywork avm current`。两条查询都不会开机。一次性 `--vm` 不改变两处默认选择。指定旧引擎且缺少 `jointCurrent` 时，需要先升级才能从工作台联合切换。见 [App #36](https://github.com/ceenfay/product-faywork-app/issues/36)、[工作台选择](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/desktop/src/main/environments/workbench-selection.ts)和 [AVM 选择确认](https://github.com/ceenfay/product-faywork-avm/blob/da5d1e369a4868bd175513d9507506b7446d62da/internal/avm/current.go)。
 
 **旧版复现。** Intel Mac 用 FayWork Code 0.23.2.6 和 AVM 0.3.2.93 在隔离目录执行了 77 次公开命令。按「工作台目标 / 当前虚拟机」记录结果。从本机 / A 切到 B 时，测试程序禁止替换工作台清单，命令报错后读到本机 / B。另从 A / A 选择 B，写完 AVM 清单就中断命令，重查得到 A / B。后来单独选 C 得到 A / C，再明确选工作台 B 才回到 B / B。
@@ -110,6 +150,10 @@ FayWork 在 Android 上支持 [UnifiedPush](https://github.com/ceenfay/product-f
 恢复未完成时，依赖当前选择的工作请求被拒绝。明确指定 C 可以查询 C，过期的实例代次被拒绝。一次性目标和切回本机都不会改写另一份选择。本次测试未联网、未启动 VM，也没有在 WSL 或 SSH 中执行工作命令。
 
 **另外两组检查。** 一组用 Code 调用 47 次，通过 17 组，覆盖切换记录截断、目录不匹配、硬链接和符号链接等异常。另一组使用真实工作台选择模块和 Code 的 39 次调用，通过 8 组。工作台从 A 切换 B 但尚未确认时，另一个终端选择 AVM C。原切换中断后，重开工作台仍为 A，AVM 保留 C。SSH 选择生效后再单独切换 VM，已显示的工作台保持 SSH。后台响应由脚本模拟，未打开桌面窗口。
+
+**中断后又单独选了 C。** [0.23.2.8 的补测](https://github.com/ceenfay/product-faywork-app/issues/36#issuecomment-8109918560)使用本地 Code 和已发布的 AVM 0.3.2.113。工作台与 AVM 都选 A，改选 B 未确认就中断。随后执行 `faywork avm current C`，再次查询时工作台恢复 A，AVM 保留 C。45 组操作共执行 182 次命令，包含 10 次中断和 6 组并发。忽略所有权的配置卷会拒绝切换，原选择和未决记录保留。使用停机记录及共享配置，未打开桌面窗口。
+
+**命令如何转发。** Intel Mac 用 [App 0.23.2.8 的命令入口](https://github.com/ceenfay/product-faywork-app/blob/3e649149ec4742c2851e30d788e99eadd77c9bd0/packages/cli/src/avm.ts)在本地打包，与独立 AVM 0.3.2.113 对照 188 组命令。两种入口的输出与退出码一致。其中 51 组在忽略所有权的 APFS 卷上先收到配置权限提示。移到启用所有权的临时位置后，独立运行和经 Code 运行都能返回与 0.3.2.111 一致的参数或目标提示。另测本机路由 36 次，测试程序只回显参数和输入，未启动 VM 或登录模型。
 
 ### 终端与工作台如何选择账号
 

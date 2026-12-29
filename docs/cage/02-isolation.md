@@ -17,6 +17,10 @@ Cage 的[账号换绑](04-agents-and-workbench.md)可以让新账号继续原有
 
 在 Intel Mac 上使用 AVM 0.3.2.55 启动 Debian 13。实机分别授权一个读写项目和一个只读目录，验证客体可以修改读写项目、不能写只读目录。宿主目录缺失或在同一路径换成另一目录都会阻止启动。运行中拒绝撤销，停机撤销后再次开机，两处挂载都消失，五份宿主文件仍在。
 
+### 宿主工具能看到什么
+
+Cage 启动[宿主命令](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/internal/hostbridge/command.go#L259-L295)时过滤继承的代理和部分地区环境变量。它还会处理输出中的受保护路径与本地代理地址，并尝试清理[外部 MCP 返回的图片元数据](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/internal/hostbridge/sanitize.go#L116-L139)。过滤失败、格式不支持时可能保留原图。这些处理不能代替文件权限控制。FayWork 读写共享项目时，仍应检查授权目录中有没有不想交给 Agent 的配置和凭据。
+
 ### 同时打开多个项目
 
 **下载共享断开时。** Cage 在本地 VM 确认原共享缺失后，可手动调用 `network.repair-share`。[恢复流程](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/share_recovery.go)只重连原目录，遇到挂载、路径冲突或残留文件时拒绝覆盖。保留其他项目和终端，重新检查网络。FayWork 允许为项目单独授权。目录被替换后，应重新确认授权，不能只按路径重连。
@@ -26,6 +30,8 @@ Cage 的[账号换绑](04-agents-and-workbench.md)可以让新账号继续原有
 Cage [挂载项目](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/projects.go)时复用控制连接做准备和可用性检查，文件传输仍为每个项目建立独立连接。它还为 VZ 客体调整了 [VSOCK 启动限制](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/patches/lima/0070-sshd-vsock-limits.patch)，仅处理由系统生成且仍沿用默认值的套接字。FayWork 的[挂载配置](https://github.com/ceenfay/product-faywork-avm/blob/da5d1e369a4868bd175513d9507506b7446d62da/internal/avmlima/template.go)交给 AVM 和 Lima。后续压测要在大量项目同时可用时启动插件和终端，并核对其他 VM 的连接。
 
 ### Windows 移动共享目录
+
+**共享性能与目录授权。** Cage 主线在[启动目录共享](https://github.com/Lee-xeo/Claude-Cage/blob/16d6f710e3f22d650c7717ae0aa7380f273b4d97/internal/workbench/projects.go#L181-L187)时，尝试让承载共享的 [SSH 进程](https://github.com/Lee-xeo/Claude-Cage/blob/16d6f710e3f22d650c7717ae0aa7380f273b4d97/third_party/sshocker/pkg/reversesshfs/throttling_windows.go#L24-L49)免受 Windows 后台节能限速。设置失败会告警，共享仍可使用。这个调整只涉及传输速度。FayWork 仍需单独核对目录授权、读写权限和撤销结果。
 
 Cage 的 [Windows 文件共享](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/third_party/sshocker/pkg/reversesshfs/rooted_windows.go)允许宿主移动或删除空闲的项目根目录。原目录不再位于授权路径或正在删除时，组件会终止该项目的连接。[上游测试](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/projects_windows_test.go)分别检查了移动和删除。
 
@@ -39,13 +45,27 @@ FayWork 安装版默认使用 `~/.faywork` 和 `~/.avm`，开发版使用 `~/.fa
 
 **管理目录不能作为项目挂载。** 同一轮停机检查中，A 获得一个测试项目的读写授权。再申请挂载宿主的 AVM 管理目录或其缓存目录时，[目录授权检查](https://github.com/ceenfay/product-faywork-avm/blob/da5d1e369a4868bd175513d9507506b7446d62da/internal/avm/access.go)均返回 `private_path`。这项检查没有验证其他宿主账号能否访问配置。
 
-**VM 的磁盘和宿主配置分别检查。** 在 Intel Mac 的两个隔离目录测试 AVM 0.3.2.100 与 0.3.2.103。开启「忽略此宗卷的所有权」后，VM 磁盘不能建在该 APFS 卷上，指定 `AVM_HOME` 时仍能在同一卷新建配置并保存测试节点。请将配置放在能够可靠保留用户权限的卷上。详见 [AVM #23](https://github.com/ceenfay/product-faywork-avm/issues/23) 和[节点存储代码](https://github.com/ceenfay/product-faywork-avm/blob/da5d1e369a4868bd175513d9507506b7446d62da/internal/avmnet/store.go)。测试未使用真实密钥，未验证跨用户读取。选盘确认绑定宗卷的修订只覆盖 VM 存储目标。
-
-**在 AVM 0.3.2.111 上仍能复现。** Intel Mac 在这种卷上指定 `AVM_HOME`，用独立 AVM 和本地构建的 FayWork Code 0.23.2.7 各调用 13 次。两种入口都能新建配置、写入和读回合成节点。即使目录显示为 `0700`，仍应选用启用所有者跟踪的卷。两种入口在同一卷预检 VM 存储时均返回 `filesystem`。参见[复现记录](https://github.com/ceenfay/product-faywork-avm/issues/23#issuecomment-8007448820)。测试禁网，未启动 VM，未使用真实凭据，也没有验证跨用户读取。
-
 Cage 将[多个桌面的文件请求](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/file_input.go)合并查询，查询失败时保留待传文件。[项目和分组](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/project_groups.go)从同一份记录读取。FayWork 的挂载授权和浏览器文件选择独立处理。核对多个工作台同时选文件时，要在发起请求的环境里确认待传项目，切换后的新环境不能代为提交。
 
 核查[目录授权代码](https://github.com/ceenfay/product-faywork-avm/blob/da5d1e369a4868bd175513d9507506b7446d62da/internal/avm/access.go)、[安装与开发说明](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/FAYWORK.md)以及[实际服务测试](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/scripts/probe-faywork-ssh.mjs)。每次升级都应在 A、B 和宿主分别放置不同的测试资料，撤销 A 的授权后检查原件、B 的任务和备份恢复结果。
+
+### Mac 配置盘失去所有权保护
+
+从 [AVM 0.3.2.113](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.113) 起，配置目录和 VM 磁盘都要能区分文件所有者。开启「忽略此宗卷的所有权」的 APFS 即使报告权限为 `0700`，也不满足此条件。[引擎](https://github.com/ceenfay/product-faywork-avm/blob/062f56d4767d7771185f2f2c8cfaf952ac5e1b66/internal/avmfile/ownership_darwin.go)检查最近的已有父目录和实际打开的文件，单独挂载的子目录也要通过检查。
+
+| 操作 | 所有权无法核实时 |
+| --- | --- |
+| 首次初始化、导入节点、更新订阅或私网登录 | 返回 `profile_permissions`。不会为被拒绝的导入创建配置、凭据或回执。新建配置可改用启用所有权的私有位置。 |
+| 查看和停机 | 用 `faywork avm list`、`current` 和 `--vm ID status` 核对环境。`network nodes` 仍可查看节点摘要。普通停机会核实当前启动身份并记录关机状态。提供[请求编号](https://github.com/ceenfay/product-faywork-avm/blob/062f56d4767d7771185f2f2c8cfaf952ac5e1b66/internal/avm/requests.go#L113-L126)时另写回执，供同一请求重试。 |
+| 恢复已有环境 | 保留原目录及文件，待相关 VM 正常停止后，在原位置恢复所有权和私有权限。核对原 VM、选择和节点，再开机。不能通过更改 VM 磁盘位置代替这一步。 |
+
+Intel Mac 用旧引擎 0.3.2.111 建立两台 Debian 13 虚拟机，配置盘忽略所有权，客体磁盘放在另一处私有目录。新版拒绝把 B 的启动确认用于 A。正常停 A 和重放请求后，B 在同一终端继续响应。恢复配置盘后，A 启动并读回原文件，SSH 授权文件一致。三个启动实例都已正常关闭，临时盘已回收。没有连接个人代理、使用真实账号或测试跨账号读取。详见 [AVM #23](https://github.com/ceenfay/product-faywork-avm/issues/23)。
+
+**Desktop 和 Code 如何提示。** 从 [App 0.23.2.8](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.8) 起，节点导入和私网登录遇到配置权限错误时都会提示保留原件并核实位置。Intel Mac 使用已发布的 DMG 和独立打包的 Code 核对未经初始化的目录、已存在的旧节点库及请求重放。受限位置拒绝导入，原库内容保留。受保护的临时副本恢复后，可以查看原节点、重放原请求并导入新节点。[各版调用记录](05-architecture.md#当前系列的安装包复验)不含真实账号。
+
+**旧版边界。** 0.3.2.100 与 0.3.2.103 已拒绝在这种卷上新建 VM 磁盘，但仍可写入宿主配置。
+
+复核 0.3.2.111 时，Intel Mac 在这种卷上指定 `AVM_HOME`，用独立 AVM 和本地构建的 FayWork Code 0.23.2.7 各调用 13 次。两种入口都能新建配置、写入和读回合成节点。即使目录显示为 `0700`，仍应选用启用所有者跟踪的卷。两种入口在同一卷预检 VM 存储时均返回 `filesystem`。参见[复现记录](https://github.com/ceenfay/product-faywork-avm/issues/23#issuecomment-8007448820)。测试禁网，未启动 VM，未使用真实凭据，也没有验证跨用户读取。
 
 ### 浏览器安装和授权分开核对
 

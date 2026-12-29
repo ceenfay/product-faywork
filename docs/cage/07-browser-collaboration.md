@@ -16,9 +16,27 @@
 
 **动画和控制条复验。** 工作台缩小淡出。两个空间从卡片展开再缩回原卡片，6 段动画各 220 毫秒。浅色、深色、跟随系统、调色板和减少动效均已检查。控制条按空间记住位置，支持触摸拖动、方向键微调、Esc 取消拖动、双击或 Home 复位，在三种窗口尺寸下均未越界。
 
-从浏览器返回原工作台，键盘焦点和草稿选区会恢复。若同时切换环境，隐藏工作台不会收到输入。切换过程中离开的空间也不会因动画完成而再次弹出。旁观断线时可读取重新打开的提示。用 Chromium 151 和模拟后端核对了键盘输入、无障碍树、正常动画与减少动态效果。
+从浏览器返回原工作台，键盘焦点和草稿选区会恢复。在已测的环境切换中，原草稿没有收到后续输入。另需检查注册在整个窗口上的快捷键。切换过程中离开的空间也不会因动画完成而再次弹出。旁观断线时可读取重新打开的提示。用 Chromium 151 和模拟后端核对了键盘输入、无障碍树、正常动画与减少动态效果。
+
+**在浏览器里收到用量提醒。** 从 [0.23.2.12](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.12) 起，进入总览或浏览器空间时，工作台的[用量卡片](https://github.com/ceenfay/product-faywork-app/blob/606eb6a8c5166f38944ac7f2ae8e4a6cdb8bd626/packages/desktop/src/renderer/src/components/UsageBar.tsx)会收起。即使卡片被固定，也不会挡住浏览器。此时点击用量提醒，返回工作台后才会打开卡片。
 
 ## 谁能操作
+
+**大倍率下也能停止。** [0.23.2.12](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.12) 在窄窗口把任务名称、控制状态和操作分行显示。原样式在英文 301 × 201 视口中挤掉接管状态，继续放大会把停止按钮挤到窗口外。[回归测试](https://github.com/ceenfay/product-faywork-app/blob/606eb6a8c5166f38944ac7f2ae8e4a6cdb8bd626/packages/desktop/scripts/smoke-browser-spaces.mjs)同时检查中英文、键盘焦点和按钮中心点击。隐藏的 Electron 44.12.1 窗口用菜单缩放处理器实测两种语言和两种控制状态，各 19 档。最高 500% 时两种语言均能停止并返回个人空间。使用测试任务和画面，标签栏与地址栏仍占较多空间。
+
+**后台空间新开标签后继续输入。** [0.23.2.12 的复现](https://github.com/ceenfay/product-faywork-app/actions/runs/52335068405/job/161863677087)中，切回 VM 里较早的个人页面时，已点中输入框，12 秒后标题仍未更新。0.23.2.13 在[控制连接](https://github.com/ceenfay/product-faywork-app/blob/beb45a7d33dd990df57bb8ffb14f07a2c958e2ba/packages/desktop/src/main/browser/browser-surface.ts)有效期间为[对应的 Chromium 页面](https://github.com/ceenfay/product-faywork-app/blob/beb45a7d33dd990df57bb8ffb14f07a2c958e2ba/packages/desktop/src/main/browser/guest-chromium.ts)保持输入焦点。旁观者不能借此输入。切换、交还或断线后拒绝旧连接的排队操作。
+
+[Linux 双 VM 专项验证](https://github.com/ceenfay/product-faywork-app/actions/runs/52473302560/job/162329944604)用与合入提交相同的代码树运行两个真实来宾和隔离测试页。57 项通过，覆盖同一 VM 内两个 Agent 空间和一个个人空间。个人页输入、另一空间打开新标签后续写、接管后输入均核对了来宾画面和标题。Agent 操作由脚本驱动，未接入模型账号。
+
+[0.23.2.13 的组件复验](https://github.com/ceenfay/product-faywork-app/issues/35#issuecomment-8184465271)另用真实 Chromium 和模拟传输核对工作台。[Linux](https://github.com/ceenfay/product-faywork-app/actions/runs/52507007798/job/162443018403) 上的 9 次输入都同步到页面和标签，另核对了 2 次旁观操作与 6 次已失效输入。[Apple Silicon](https://github.com/ceenfay/product-faywork-app/actions/runs/52503678141/job/162431713980) 上执行了浏览器空间、快捷键和收件箱交互。两次均使用临时配置，未实测实体键盘和系统缩放。
+
+**交接时鼠标还按着。** [0.23.2.13 的复现](https://github.com/ceenfay/product-faywork-app/actions/runs/52533814934/job/162533804626)中，旧端按住鼠标后交出控制权，旧端迟到的抬键已被拦截，新端第一次滚动时页面仍认为鼠标按下。[修复候选](https://github.com/ceenfay/product-faywork-app/issues/69#issuecomment-8187401369)在交接时取消拖动、释放按键。[同一 Linux 机器复测](https://github.com/ceenfay/product-faywork-app/actions/runs/52530999517/job/162524180191)时，滚动恢复正常，交接本身未触发点击，接手者主动点击只生效一次。两轮均使用独立 Chromium 和模拟手机请求。该修复尚未包含在 0.23.2.14 中。
+
+**窄窗口下的备用字体。** [Linux 复测](https://github.com/ceenfay/product-faywork-app/actions/runs/52348846063/job/161910948993)发现，180 × 120 的英文视口仍可能截断状态。0.23.2.13 调整了[浮窗换行](https://github.com/ceenfay/product-faywork-app/blob/beb45a7d33dd990df57bb8ffb14f07a2c958e2ba/packages/desktop/src/renderer/src/components/browser-spaces.css)。[交互检查](https://github.com/ceenfay/product-faywork-app/blob/beb45a7d33dd990df57bb8ffb14f07a2c958e2ba/packages/desktop/scripts/smoke-browser-spaces.mjs)覆盖中英文及备用字体，逐个确认按钮文字、键盘焦点和点击位置。
+
+**隐藏看板的快捷键。** 复核 [0.23.2.8 的任务看板](https://github.com/ceenfay/product-faywork-app/blob/3e649149ec4742c2851e30d788e99eadd77c9bd0/packages/desktop/src/renderer/src/components/TaskBoard.tsx#L104-L115)时，从看板进入总览或旁观 Agent 空间，再按快速新建键，返回后能看到新建框。默认的 N 和改绑的 J 均可复现。没有创建任务，浏览器也没有收到输入。页面上的控件虽然失去焦点，挂在窗口上的快捷键监听仍可能响应。[App #35](https://github.com/ceenfay/product-faywork-app/issues/35) 同时跟踪浮窗操作和快捷键的归属。
+
+**回到工作台再继续。** 从 [0.23.2.12](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.12) 起，进入总览或浏览器空间后，[工作台的按键处理](https://github.com/ceenfay/product-faywork-app/blob/606eb6a8c5166f38944ac7f2ae8e4a6cdb8bd626/packages/desktop/src/renderer/src/workbench-input.ts)会暂停。快速新建、聊天搜索和切换差异文件不会误改后台页面。任务草稿保留，聊天和文件选区的评论框暂时收起，返回后可继续编辑。已开始的快捷键录制会取消，须重新开始。Intel Mac 上用实际工作台组件复核了鼠标和键盘切换。Windows、Linux 键位只做了模拟。
 
 **旁观时整扇浏览器都锁定。** 用 App 合入提交 `c0e6f255` 和候选 `f94896e0` 的同一代码树复验。右上角打开 A 的三张空间卡片。进入 Agent 空间后，新建标签、关闭标签、地址栏和环境菜单都不会响应悬停、点击或焦点请求。网页也收不到输入。可拖动控制条，避免挡住正在看的内容。
 
@@ -36,6 +54,8 @@
 
 手机接管静止页面时，连续两次收到相同图片，Android 可能只通知一次加载完成。FayWork [只在同一次授权内复用已经显示的图片](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/phone-browser.ts)。图片改变后仍等新图加载完成。[接管页面](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/screens/PhoneBrowserScreen.tsx)在重新授权时会重建输入框和触控区域。上一轮的输入、加载错误和结束按钮不再影响新页面。
 
+**两部手机同时请求同一个空间时。** 在受控连接中，桌面只批准甲，乙和甲的另一条连接都拿不到画面。改为批准乙后，甲迟到的中文输入被拒绝。乙断线后即使同一设备重新连入，也必须重新授权。切到 B 后 A 的授权失效，原 Agent 仍暂停，明确交还才继续。此项使用真实的工作台、手机请求处理程序和 Chromium，未连接实体手机。
+
 **Android 0.23.2.7 复测。** [Android 16 模拟器](https://github.com/ceenfay/product-faywork-app/actions/runs/51910496403/job/160494837702)完成三次授权，触摸命中测试页面。第 3、4、5 帧各读回预期草稿。测试输入法执行两次预编辑和一次提交，点击插入只写入 1 次中文内容。同一授权内重复图片收到确认，下一张不同图片能显示。桌面撤权、手机停止控制或按 Home 后，过期操作均被拒绝。恢复前台不会自动接管，明确交还后 Agent 才继续。使用测试页面和受控 Agent，真机与日常输入法仍待验。
 
 [真实 Electron 初测](https://github.com/ceenfay/product-faywork-app/actions/runs/50301035999/job/155154832066)发现系统菜单能让隐藏工作台弹出环境管理窗口。[修复后](https://github.com/ceenfay/product-faywork-app/actions/runs/50303871133/job/155164493626)同一次菜单操作在工作台正常打开窗口，在旁观和接管时均未抢焦点。浏览器自身的环境菜单在接管后可用。另验窗口禁用期间到达的失败通知、浅色和深色主题、减少动态效果、拖动控制条、按空间记住位置与交还控制。触控通过模拟输入验证。
@@ -50,13 +70,23 @@
 
 ## 手机回到前台时可以恢复什么
 
+**后台画面与操作权。** Cage 主线支持把 [Desktop 实例分屏或互换位置](https://github.com/Lee-xeo/Claude-Cage/blob/16d6f710e3f22d650c7717ae0aa7380f273b4d97/ui/src/desktop-layout.mjs#L69-L86)。已连接、当前聚焦的本地 Desktop 在窗口短暂被遮住时，可[保留连接一分钟](https://github.com/Lee-xeo/Claude-Cage/blob/16d6f710e3f22d650c7717ae0aa7380f273b4d97/ui/src/window-visibility.js#L43-L57)，此时[暂停画面并关闭输入](https://github.com/Lee-xeo/Claude-Cage/blob/16d6f710e3f22d650c7717ae0aa7380f273b4d97/ui/src/account-desktops.jsx#L710-L724)。普通浏览器在满足保留条件时只有两秒。账号浏览器的小范围重绘可[只取发生变化的行](https://github.com/Lee-xeo/Claude-Cage/blob/16d6f710e3f22d650c7717ae0aa7380f273b4d97/internal/workbench/browser_frames.py#L299-L333)。这些时长针对画面传输。FayWork 切到别的空间后，原空间中获授权的 Agent 可以继续工作，返回旁观时仍需明确接管。
+
+**放大一个分屏后再隐藏窗口。** 在窗口仍可见时，Cage 可以保留其他分屏的连接。隐藏整个窗口后，[后台分屏会释放画面连接](https://github.com/Lee-xeo/Claude-Cage/blob/9e6cb8c64b380ae10479b9f672264c1f0e11ca75/ui/src/account-desktops.jsx#L710-L718)，只有满足保留条件的当前 Desktop 还有缓冲时间。[窗口测试](https://github.com/Lee-xeo/Claude-Cage/blob/9e6cb8c64b380ae10479b9f672264c1f0e11ca75/ui/scripts/desktop-tabs-smoke.mjs)分别检查其他画布已移除和当前画布仍保留。对照 FayWork，要分开检查画面传输、空间操作权和后台任务进度。
+
 Cage 的[手机桌面连接](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/mobile_browser.go)在断开时记下配对方、解锁周期和之前的窗口。手机重新请求画面时，只有配对和授权仍有效、[原窗口仍可验证](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/phone-desktop/view.py)，才恢复显示。它会核对窗口、进程启动时间和系统启动标识，重新签发输入凭据。原窗口已关闭、换成了别的窗口或授权失效，都不会代为启动 Claude Desktop。恢复完成前不接受旧输入。见[上游测试](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/mobile_desktop_resume_test.go)。
 
 FayWork 的[手机浏览器](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/mobile/src/screens/PhoneBrowserScreen.tsx)操作桌面端明确授权的标签。重新连上电脑后仍要核对授权和目标。验证时让手机在控制 A 的过程中退到后台，再让电脑关闭 A、接管 A 或切到 B。旧画面和迟到的触控、输入法提交都不能作用于 B，过期的授权也不能复用。这项检查和[手机重连 SSH](04-agents-and-workbench.md#手机提醒与审批)分开验收。
 
+### 桌面画面和浏览器控制权
+
+Cage 的 Claude Desktop 会话从[客体显示设置](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/internal/cage/claude-desktop-session.sh#L43-L50)读取分辨率，未配置时使用 1600 × 1000。启动时根据图形设备权限[选择渲染参数并按需开启账号调试日志](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/internal/cage/claude-desktop-session.sh#L169-L186)。这些变化涉及客体桌面的画面与诊断。FayWork 的 Chromium 空间仍需分别验证标签焦点、输入归属和交还控制后的旧请求。
+
 ## 浏览器在哪里
 
 **先区分进程和网络出口。** FayWork 选择受管 VM 时，Chromium 在 VM 内运行，工作台显示画面并转交操作。Cage 的账号浏览器可以运行在客体内。0.2.9 另有可选的 [Camoucat 主机插件](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/host_browser.go)，仅在本机桌面工作台可用。它基于 Firefox，进程运行在宿主。首次下载内核使用宿主网络，网页则经[当前环境允许的通道](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/browser_proxy.go)访问，沿用环境的时区和语言。暂停或失去该通道后，网页无法回退直连。
+
+Cage 主线在[估算画面滚动](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/workbench/browser_frames.py#L36-L68)时先用首像素排除不可能匹配的区域，减少视频播放时的逐行比较。另收窄[桌面会话](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/cage/claude-desktop-session.sh#L163-L166)和[Linux 账号桌面](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/workbench/linux-account-desktop.sh#L418-L420)的日志匹配范围。这些优化不改变浏览器进程的位置、登录资料归属或操作权限。
 
 **切走和关闭的区别。** Camoucat 切走时暂停画面传输，网页仍可运行。关闭时结束进程并清理临时下载，需提前另存文件。[个人资料](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/hostbrowser/profile.go)按工作台配置分开，与账号浏览器的登录分离。停用或卸载插件仍保留登录。备份时需要同时保存工作台中的关联记录和系统用户目录下的资料。FayWork 的空间切换由当前环境和控制权决定，用户与 Agent 是否共享站点登录取决于环境及授权。
 
@@ -108,6 +138,8 @@ Cage 的[账号浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0
 Cage 的[输入法桥接](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/native-ime.py)让同一输入框的并发查询共用一次焦点探测。确认焦点后直接答复，切换输入框或失焦时结束旧请求。[账号浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/account-desktops.jsx)断线后释放旧画面的连接引用，重连时避免重复断开。
 
 复核 FayWork 时要同时看输入延迟和输入归属。先在 A 开始中文预编辑，候选词尚未确认时切到 B，或由人接管 A。旧的确认、按键和重连回调都不能写到 B，也不能越过新操作者。重新连接后先核对所属环境、空间、标签和控制权，再允许输入。
+
+**未选词就点「交还」会怎样？** 在 Intel Mac 用无头 Chromium 151 对照 0.23.2.7 和 [App #60](https://github.com/ceenfay/product-faywork-app/pull/60) 的代码，模拟中文预编辑。断线或切到 B 时，未确认的拼音被丢弃。直接点「交还」时，浏览器在交还前结束组合输入，将原始拼音写到 A 的表单一次。普通 Chromium 输入框也有相同行为，恢复操作的 Agent 可以看到这段文字。若不想保留，请先取消输入并核对页面，再交还控制权。不同系统输入法仍需分别复验。
 
 在 Intel Mac 上使用两个独立无头 Chromium 151 进程与三个空间，连续四轮各通过 13 项输入检查。核对密码逐键输入和退格、密码不可复制、中文预编辑取消与确认、后台操作、交还和断线后的旧输入拒绝。浏览器画面来自真实页面，桥接替代了 Electron IPC。组合输入由 Chromium 调试协议产生。剪贴板用内存模拟，没有读取或改写系统剪贴板。
 
