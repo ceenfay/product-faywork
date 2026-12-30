@@ -4,6 +4,8 @@
 
 ## 怎样创建和切换
 
+**在 A 发起操作后又看了 B。** 回到 A 时，先前尚未提交的关机、私网授权、清理归档或选盘确认已经过期。请在 A 重新核对目标。已经交给引擎的操作继续执行，可在该环境中查看结果。见[操作归属](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/desktop/src/main/environments/environment-owners.ts)与[停机回归](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/desktop/src/main/environments/stop-workbench.test.ts)。
+
 首次打开 FayWork 即可使用本机工作台。再次打开时会尝试恢复上次的选择，已停机的 VM 不会自动启动。底栏可以选择本机、WSL 2、SSH 或多台 VM。切换工作台不会中断其他环境。若选择的是已停机的 VM，系统会记住目标，原工作台可以继续显示。桌面端会在创建后请求启动。`faywork avm create dev` 先登记一台已停止的虚拟机，工作命令再启动。首次查看才安装工作台后端。详见[环境操作](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/docs/FAYWORK-ENVIRONMENTS.md)和 [AVM 使用条件](https://github.com/ceenfay/product-faywork-avm/blob/da5d1e369a4868bd175513d9507506b7446d62da/docs/avm.md)。
 
 **先在命令行创建，后来才装桌面。** 同一系统用户安装 Desktop 后，首次打开就能看到 Code 先前选中的 VM。切回本机只改变 `faywork env current`。此时 `faywork avm current` 仍指向这台 VM，`faywork avm run` 仍在其中执行。退出桌面也不会关机。见 [Linux 安装实测](05-architecture.md#023210-安装和升级复验)。

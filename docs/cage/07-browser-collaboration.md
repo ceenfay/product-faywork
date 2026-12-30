@@ -30,7 +30,7 @@
 
 [0.23.2.13 的组件复验](https://github.com/ceenfay/product-faywork-app/issues/35#issuecomment-8184465271)另用真实 Chromium 和模拟传输核对工作台。[Linux](https://github.com/ceenfay/product-faywork-app/actions/runs/52507007798/job/162443018403) 上的 9 次输入都同步到页面和标签，另核对了 2 次旁观操作与 6 次已失效输入。[Apple Silicon](https://github.com/ceenfay/product-faywork-app/actions/runs/52503678141/job/162431713980) 上执行了浏览器空间、快捷键和收件箱交互。两次均使用临时配置，未实测实体键盘和系统缩放。
 
-**交接时鼠标还按着。** [0.23.2.13 的复现](https://github.com/ceenfay/product-faywork-app/actions/runs/52533814934/job/162533804626)中，旧端按住鼠标后交出控制权，旧端迟到的抬键已被拦截，新端第一次滚动时页面仍认为鼠标按下。[修复候选](https://github.com/ceenfay/product-faywork-app/issues/69#issuecomment-8187401369)在交接时取消拖动、释放按键。[同一 Linux 机器复测](https://github.com/ceenfay/product-faywork-app/actions/runs/52530999517/job/162524180191)时，滚动恢复正常，交接本身未触发点击，接手者主动点击只生效一次。两轮均使用独立 Chromium 和模拟手机请求。该修复尚未包含在 0.23.2.14 中。
+**交接时鼠标还按着。** [0.23.2.13 的复现](https://github.com/ceenfay/product-faywork-app/actions/runs/52533814934/job/162533804626)中，旧端按住鼠标后交出控制权，旧端迟到的抬键已被拦截，新端第一次滚动时页面仍认为鼠标按下。[修复候选](https://github.com/ceenfay/product-faywork-app/issues/69#issuecomment-8187401369)在交接时取消拖动、释放按键。[同一 Linux 机器复测](https://github.com/ceenfay/product-faywork-app/actions/runs/52530999517/job/162524180191)时，滚动恢复正常，交接本身未触发点击，接手者主动点击只生效一次。两轮均使用独立 Chromium 和模拟手机请求。修复随 [2026.12.1.1](https://github.com/ceenfay/product-faywork-app/releases/tag/v2026.12.1.1) 交付。[App #69](https://github.com/ceenfay/product-faywork-app/issues/69) 单独记录安装包的交接验证。
 
 **窄窗口下的备用字体。** [Linux 复测](https://github.com/ceenfay/product-faywork-app/actions/runs/52348846063/job/161910948993)发现，180 × 120 的英文视口仍可能截断状态。0.23.2.13 调整了[浮窗换行](https://github.com/ceenfay/product-faywork-app/blob/beb45a7d33dd990df57bb8ffb14f07a2c958e2ba/packages/desktop/src/renderer/src/components/browser-spaces.css)。[交互检查](https://github.com/ceenfay/product-faywork-app/blob/beb45a7d33dd990df57bb8ffb14f07a2c958e2ba/packages/desktop/scripts/smoke-browser-spaces.mjs)覆盖中英文及备用字体，逐个确认按钮文字、键盘焦点和点击位置。
 
@@ -84,6 +84,8 @@ Cage 的 Claude Desktop 会话从[客体显示设置](https://github.com/Lee-xeo
 
 ## 浏览器在哪里
 
+**先核对画面来自哪里。** [窗口路由](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/desktop/src/main/environments/desktop-environments.ts)同时校验所属主机、当前连接和这次查看的标识。即便从 A 切到 B 再回 A，切走前请求的截图和迟到的操作都会被丢弃。断开不会把原来宾的页面转到本机。
+
 **先区分进程和网络出口。** FayWork 选择受管 VM 时，Chromium 在 VM 内运行，工作台显示画面并转交操作。Cage 的账号浏览器可以运行在客体内。0.2.9 另有可选的 [Camoucat 主机插件](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/host_browser.go)，仅在本机桌面工作台可用。它基于 Firefox，进程运行在宿主。首次下载内核使用宿主网络，网页则经[当前环境允许的通道](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/browser_proxy.go)访问，沿用环境的时区和语言。暂停或失去该通道后，网页无法回退直连。
 
 Cage 主线在[估算画面滚动](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/workbench/browser_frames.py#L36-L68)时先用首像素排除不可能匹配的区域，减少视频播放时的逐行比较。另收窄[桌面会话](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/cage/claude-desktop-session.sh#L163-L166)和[Linux 账号桌面](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/workbench/linux-account-desktop.sh#L418-L420)的日志匹配范围。这些优化不改变浏览器进程的位置、登录资料归属或操作权限。
@@ -94,7 +96,8 @@ Cage 主线在[估算画面滚动](https://github.com/Lee-xeo/Claude-Cage/blob/5
 | --- | --- | --- |
 | FayWork 本机 | 使用 Electron 内置 Chromium。无需安装 Ego Lite。 | 跨空间共享只在授权范围内发生。插件资料独立。 |
 | FayWork AVM | 浏览器在客体运行。宿主显示、输入和管理标签。下载默认保存在客体。 | 在客体核对实际进程和网络。文件跨界需明确选择。连接失败不得用宿主打开网页。 |
-| 普通 SSH 与 WSL | 保留桌面侧浏览器连接方式。后端运行位置不能用来推断网页出口。 | 受管 VM 的结论不适用于这两种环境。[真实 WSL](06-priorities.md#本轮待复验的差异) 中的登录与连接隔离待验。 |
+| 普通 SSH | [桌面内渲染](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/docs/REMOTE.md)。普通网页通过目标服务器发出请求，服务器解析域名。下载先到桌面，再交给服务端。 | [浏览器分区](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/desktop/src/main/browser/browser-partitions.ts)按主机记录登录。插件标签页使用本机网络，登录也按主机分开。 |
+| WSL | 后端在发行版内运行，浏览器由 Windows 桌面承载。[WSL 连接](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/desktop/src/main/wsl/wsl-link.ts)不启用 SSH 网页转发，普通标签使用[系统网络设置](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/desktop/src/main/browser/browser-host.ts)。 | 在[真实 WSL](https://github.com/ceenfay/product-faywork-app/issues/33) 复核登录、下载和网络。 |
 | Cage | [本地 VM 的账号浏览器](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/browser.md)默认用原生 Firefox ESR 153。启用 Google Chrome 插件并在运行中的本地 VM 安装应用后，可[统一改用 Chrome](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/browser_settings.go)。 | 选择对所有账号生效，已打开的窗口在关闭重开后才切换。各账号分别保留自己的浏览器资料，共用环境出口。手机浏览器使用独立会话。 |
 
 Cage 从[侧栏](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/workspace-sidebar.jsx)进入账号浏览器。新建标签、地址栏、历史和网站数据由原生浏览器管理。[工作台画面](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/ui/src/account-desktops.jsx)可向当前可见且有焦点的浏览器发送新建和关闭标签的快捷键。切到另一个账号时，原实例可继续运行。[容器环境](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/accounts.md)不提供独立 Firefox 实例。

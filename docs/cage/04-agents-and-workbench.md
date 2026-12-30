@@ -4,6 +4,8 @@
 
 ## 选择工作台或原生终端
 
+**同时连接多台主机。** [多主机工作台](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/docs/MULTI-HOST.md)保留已连接主机上的任务和通知。打开提醒时要核对它所属的主机与会话。桌面的长期选择和 `faywork avm current` 仍分别保存。手机上连续点击本地提醒与会话链接的实测进度见 [App #59](https://github.com/ceenfay/product-faywork-app/issues/59)。[0.23.2.14 的实测](https://github.com/ceenfay/product-faywork-app/issues/59#issuecomment-8214691086)确认，前台在电脑 A，点击电脑 B 的系统通知会转到 B 的目标会话。[覆盖升级](https://github.com/ceenfay/product-faywork-app/actions/runs/52730415184/job/163198527082)时，Android 16 模拟器已从 0.23.2.14 成功安装 2026.12.1.1。测试在点击旧通知前中止，冷启动连续点击和升级前通知的去向仍待核实。
+
 **关闭标签与归档。** Cage 的[终端标签](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/workbench.md)按打开顺序跨项目排列。拖动顺序只影响当前窗口和数字快捷键。关闭标签会结束当前交互并保留历史，归档另行操作。FayWork 切换查看的环境时，要保留另一台 VM 的运行任务。
 
 **手机配对归哪台主机？** Cage 允许本机与各台 SSH 主机[分别配对](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/mobile.md)。桌面断开 SSH 后，只要远端在线、已解锁且能连接中继，手机仍能访问远程项目。临时共享的本机目录和插件依赖原连接。在手机上忘记主机只清除本地记录，撤权要到对应工作台执行。
@@ -170,6 +172,8 @@ FayWork 的 `faywork env current` 和 `faywork avm current` 分别选择工作�
 
 ## 日常使用
 
+**看板和任务清理。** 桌面与手机按[评审进度](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/protocol/src/review-task.ts)展示自动评审。对应事项或拉取请求关闭后，自动分析任务也会结束。旧版 Git 上清理任务时，[分支检查](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/core/src/worktree-branch-clean.ts)会保留仍在其他工作树使用或无法核实状态的分支。
+
 | 能力 | FayWork | Claude-Cage |
 | --- | --- | --- |
 | 工作入口 | 保留 Antumi 的任务看板、对话、项目、终端和多种 Agent 适配器 | 以 Claude Code、终端、编辑器和浏览器为主，可安装 Claude Desktop，也有本机 Codex 委派预览 |
@@ -182,6 +186,8 @@ FayWork 的 `faywork env current` 和 `faywork avm current` 分别选择工作�
 Cage [新安装或升级的托管 Claude Code](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/docs/guide/maintenance.md#L64-L72)关闭后台自动更新，用户可以从环境工具入口手动升级或重装。已有安装要等到实际升级时才采用新设置。用户自行安装的版本和宿主工具保留原设置。FayWork 继续沿用 Antumi 的多 Agent 方式。
 
 ## 扩展在哪里执行
+
+**安装和更新插件。** 在桌面的[插件详情](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/desktop/src/renderer/src/components/PluginMarketDetail.tsx)查看插件要读取的环境变量。`HOME` 等常规系统变量会省略。新版本申请额外变量时，[更新流程](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/core/src/plugin-installer.ts)会再次要求确认。给 VM A 的插件授权前，请先核对当前工作台。
 
 | 扩展 | FayWork | Claude-Cage |
 | --- | --- | --- |
