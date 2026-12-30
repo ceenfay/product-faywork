@@ -16,6 +16,8 @@ FayWork 的两套产品分支各自从上游同步。App 的 `main` 对应 Antum
 
 ## 版本与升级
 
+**从 0.23.2.14 升级。** [版本规则](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/scripts/faywork-release/plan.mjs)跟随上游的年、月和月内发布序号，第四段记录 FayWork 修订。2026.12.1.1 对应 Android `versionCode` 83001001，高于原来的 23002014。Android 包名仍为 `com.ceen.faywork`。保留相同签名是覆盖安装的前提，实际升级效果要另验。
+
 **如何判断浏览器迁移能力。** Cage 0.2.9 的[工作台状态](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/workbench/server.go)新增 `portable_browser_state`，值为 `1`。这是上游工作台向调用方声明的能力。已发布工作台版本不能证明用户安装了对应插件。FayWork 通过 AVM 的 `capabilities` 查询本机引擎支持的操作。
 
 **旧引擎还能看原来的 VM 吗？** 在禁网的 Intel Mac 上先用独立 `avm` 创建停机 A，再让 App 候选 `f94896e0` 的 Desktop 控制器与 Code 分别读取。AVM 0.3.2.93 和 0.3.2.111 都能列出相同的 ID。Desktop 还核对了代次、磁盘身份、位置和工作账号。开发配置只看到单独的测试环境，没有待恢复的切换时，缺少引擎仍保留本机工作台选择。
@@ -48,9 +50,9 @@ Cage 将 Debian 的 [Firefox ESR 主版本](https://github.com/Lee-xeo/Claude-Ca
 
 ### 同步上游时的许可和品牌
 
-当前源码仍采用 Antumi 0.23.2 基线的 [Apache-2.0 许可](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/LICENSE)。App 的 `main` 已同步到 [Antumi `7c679a88`](https://github.com/flyhero/antumi/commit/7c679a886c0301c9bad021a555dd4916ee51eec9)，这次同步未改变 `ceen` 的发布基线。用两个提交做合并预演时有 36 个文件需要处理冲突，涉及浏览器、对话、工作台和协议等模块。
+从 2026.12.1.1 起，[App 产品分支](https://github.com/ceenfay/product-faywork-app/pull/70)使用 [Antumi 2026.12.1](https://github.com/flyhero/antumi/commit/c32d03b199205f43647173e5fd0620e44cab3dc3) 的基线。[应用主体](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/LICENSE)使用 AGPL-3.0-only，[插件 SDK](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/plugin-sdk/LICENSE)使用 MIT，[独立 Code](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/cli/LICENSE)使用 Apache-2.0。旧版本的授权依据各自标签保留。
 
-[上游许可变更](https://github.com/flyhero/antumi/commit/77f92acb6ff37e53aaf0a632c81a22d8ad65e71e)已进入 0.23.3 和 0.23.4 测试版。应用主体改用 AGPL-3.0-only，插件 SDK 使用 MIT。[上游说明](https://github.com/flyhero/antumi/blob/7c679a886c0301c9bad021a555dd4916ee51eec9/README.md#许可)明确保留此前发布版本的许可。引入新版本前要核对相应源码的提供方式、分发许可、npm 包声明与安装包材料。
+交付安装包或向网络用户开放工作台时，要让接收者能取得对应版本的完整源码。[本版源代码](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/FAYWORK.md)所在的仓库需要读取权限。给没有仓库访问权限的人分发前，须提供他们能访问的对应源码。
 
 0.23.2.6 的五个桌面安装包和两个 Android APK 都仍使用 Antumi 0.23.2 基线的图标。核对上游共同祖先 `1b75b5cb`、0.23.2.5 与 0.23.2.6 的八个源文件和实包资源，桌面入口、手机应用与两种通知图标仍沿用原图。上游后续版本已替换部分素材，分发前应核对[上游商标政策](https://github.com/flyhero/antumi/blob/7c679a886c0301c9bad021a555dd4916ee51eec9/TRADEMARK.md)。
 
@@ -96,6 +98,8 @@ FayWork 安装版由 [Electron 单实例锁](https://github.com/ceenfay/product-
 
 ## 安装和启动
 
+**远端后端覆盖范围。** FayWork 随桌面包提供 Linux 与 macOS 两套系统各自的 x64、arm64 后端。[普通 SSH](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/docs/REMOTE.md)按远端系统和架构部署。WSL 和受管 VM 仍使用 Linux 后端。四种后端的打包校验与在对应系统上真实登录、重连和升级要分开记录。
+
 Cage 主线连接远端时，只对 [SSH Agent 列出密钥](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/remotehost/connector.go#L105-L129)设置 15 秒时限。取得密钥列表后清除这段时限，以便后续签名。[拨号和握手](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/remotehost/connector.go#L193-L217)仍有各自的限制。测试时分别模拟代理无响应、网络慢和用户等待确认，记录实际中断的步骤。
 
 **通过 SSH 部署到远程 Mac。** Cage 支持[连接现有工作台或安装并启动](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/docs/guide/cloud.md)。自动部署要求 macOS 14 或更新版本及硬件虚拟化。首次部署要确认目标主机、用户、架构和路径。[远端安装脚本](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/remotehost/mac_install.sh)复核文件摘要、开发者签名、系统信任、版本与架构，不覆盖旧应用。断开 SSH 后保留后台。FayWork 的 SSH 后端部署与受管 VM 的升级各有独立流程。
@@ -112,17 +116,32 @@ Cage 主线连接远端时，只对 [SSH Agent 列出密钥](https://github.com/
 
 **Mac 上已移动的桌面应用。** 从 [0.23.2.10](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.10) 起，若已记录的路径中某一层目录变成了文件，运行 `faywork` 会继续查找安装位置。有效的已登记副本优先。命令行会先核对解析后的实际目录和应用标识，并保留路径中的空格、中文和引号。
 
-**安装来源。** [FayWork 0.23.2.14 预发布](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.14)提供五份桌面安装文件和两份 Android APK。Desktop 与 Code [锁定](https://github.com/ceenfay/product-faywork-app/blob/4d7bbe8ace2fb082d49f71b9dc896cbc98c17534/avm.lock.json)同一版 [AVM 0.3.2.113](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.113)。
+**安装来源。** [FayWork 2026.12.1.1 预发布](https://github.com/ceenfay/product-faywork-app/releases/tag/v2026.12.1.1)提供五份桌面安装文件和两份 Android APK。Desktop 与 Code 通过[版本锁](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/avm.lock.json)使用同一版 [AVM 0.3.2.113](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.113)。
 
-**FayWork Code 的公开安装。** [0.23.2.14 的打包作业](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162633105814)校验主包和六个 AVM 平台包后，由于未配置发布令牌，[发布脚本](https://github.com/ceenfay/product-faywork-app/blob/4d7bbe8ace2fb082d49f71b9dc896cbc98c17534/scripts/faywork-release/code.mjs)跳过提交。2026-12-30 01:07（北京时间）匿名查询公共 npm，七个包都返回 404。桌面版附带命令行可用。公开发布进度见 [App #51](https://github.com/ceenfay/product-faywork-app/issues/51)。
+### 2026.12.1.1 安装包
 
-**Code 的隔离安装。** 0.23.2.14 在[Intel Mac](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571466244)、[Apple Silicon](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571463733)、[Linux x64](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571465966)、[Windows x64](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571466517)和 Apple Silicon 上的[ Linux ARM64 容器](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571466182)中通过。各平台用回环注册表安装，在无窗口模式下核对版本、帮助和停机 VM，随后离线重装，检查运行时损坏或缺失时的提示并卸载。[容器检查](https://github.com/ceenfay/product-faywork-app/blob/4d7bbe8ace2fb082d49f71b9dc896cbc98c17534/scripts/faywork-release/arm-probe.mjs)在普通用户下运行，未启动 Linux ARM64 来宾。Windows ARM64 仅核对平台包及程序架构。
+平台 | 已复核 | 仍需验证
+--- | --- | ---
+macOS | Intel Mac 在隔离目录运行随包命令，15 项通过。随包后端完成终端读写、调整窗口、两次会话和 6 次远程调用。断开一条测试隧道后自动恢复，原核心进程保留。 | 连接使用本机 Shell，未登录远端 Mac。两份 DMG 内的应用均使用临时签名，Gatekeeper 都拒绝了启动评估。尚未完成 Apple 公证。
+Windows | [打包作业](https://github.com/ceenfay/product-faywork-app/actions/runs/52701529755/job/163129175381)核对随包入口。另从发布页取回的安装器已核对文件摘要和版本。 | 安装器未签名。[Windows 复验](https://github.com/ceenfay/product-faywork-app/actions/runs/52729351123/job/163194644466)在解包时退出，尚未验证交互安装与真实 WSL。
+Linux | [发布构建](https://github.com/ceenfay/product-faywork-app/actions/runs/52701529755/job/163129175323)核对 DEB 和 AppImage 内的命令入口。 | [Linux 桌面复验](https://github.com/ceenfay/product-faywork-app/actions/runs/52728078066/job/163190343865)的全新安装环节未通过。X11、Wayland 升级和发布包双 VM 浏览器交接另验。
+Android | [两份 APK](https://github.com/ceenfay/product-faywork-app/actions/runs/52701529755/job/163127041326)均使用原证书和包名，v2、v3 签名通过，图标资源和通知入口已复核。 | [Android 16 覆盖升级](https://github.com/ceenfay/product-faywork-app/actions/runs/52730415184/job/163198527082)后，新版通过系统包检查。测试在点击旧通知前中止，系统栏图形和旧卡片跳转仍待验证。
 
-**桌面包里的命令行。** 0.23.2.14 完成打包后，[Apple Silicon](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571463733) 和 [Windows x64](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571466517) 分别用随包入口核对无窗口帮助和已停机 VM 的选择。[Linux x64](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571465966) 在隔离显示环境中核对了 DEB 的普通用户入口、窗口复用、解包运行的 AppImage、版本共存和卸载。运行后 VM 仍处于停机状态。这组检查没有在 macOS 和 Windows 上操作真实桌面或修改系统 PATH。
+五份桌面安装文件均带有 Linux 和 macOS 的 x64、arm64 后端，共核对 20 份。随包的 Code 和 AVM 也逐项核对了平台和版本。
+
+**FayWork Code 的公开安装。** [打包作业](https://github.com/ceenfay/product-faywork-app/actions/runs/52701529755/job/163176630436)核对主包和六个 AVM 平台包，因缺少发布令牌跳过提交。2026-12-30 18:08（北京时间）匿名查询公共 npm，七个包均返回 404。可先用桌面版附带的命令行。发布进度见 [App #51](https://github.com/ceenfay/product-faywork-app/issues/51)。
+
+**独立命令行。** 在 Intel Mac、Apple Silicon、Linux x64、Windows x64 和 Apple Silicon 上的 Linux ARM64 容器中，均从隔离的本地注册表安装 Code 并离线重装。另在 Intel Mac 测试中断和卸载。Windows ARM64 仅检查平台包。
+
+### 以往版本的装机记录
+
+**早期版本的 Code 隔离安装。** 0.23.2.14 在[Intel Mac](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571466244)、[Apple Silicon](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571463733)、[Linux x64](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571465966)、[Windows x64](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571466517)和 Apple Silicon 上的[ Linux ARM64 容器](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571466182)中通过。各平台用回环注册表安装，在无窗口模式下核对版本、帮助和停机 VM，随后离线重装，检查运行时损坏或缺失时的提示并卸载。[容器检查](https://github.com/ceenfay/product-faywork-app/blob/4d7bbe8ace2fb082d49f71b9dc896cbc98c17534/scripts/faywork-release/arm-probe.mjs)在普通用户下运行，未启动 Linux ARM64 来宾。Windows ARM64 仅核对平台包及程序架构。
+
+**早期版本的桌面包入口。** 0.23.2.14 完成打包后，[Apple Silicon](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571463733) 和 [Windows x64](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571466517) 分别用随包入口核对无窗口帮助和已停机 VM 的选择。[Linux x64](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571465966) 在隔离显示环境中核对了 DEB 的普通用户入口、窗口复用、解包运行的 AppImage、版本共存和卸载。运行后 VM 仍处于停机状态。这组检查没有在 macOS 和 Windows 上操作真实桌面或修改系统 PATH。
 
 ### 当前系列的安装包复验
 
-两种 DMG、Windows 安装器、AppImage、DEB 和两种 APK 均从发布页下载。按构建时的分片逐一复算 SHA-256，再核对完整摘要、内置组件和图标资源。Android 沿用原包名和签名。Windows 安装器未签名，macOS 临时签名完整，未获公证。下表中的调用次数来自 Intel Mac 临时目录，未启动图形界面或 VM。
+下表保留 0.23.2 系列的安装与复验记录。两种 DMG、Windows 安装器、AppImage、DEB 和两种 APK 均从发布页下载。按构建时的分片逐一复算 SHA-256，再核对完整摘要、内置组件和图标资源。Android 沿用原包名和签名。Windows 安装器未签名，macOS 临时签名完整，未获公证。下表中的调用次数来自 Intel Mac 临时目录，未启动图形界面或 VM。
 
 | 版本 | 下载文件和清单 | 独立引擎与 Code | DMG 内的引擎与命令行 | 旧配置复验 |
 | --- | --- | --- | --- | --- |

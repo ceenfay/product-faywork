@@ -4,6 +4,8 @@
 
 ## 日常操作和实测范围
 
+[2026.12.1.1](https://github.com/ceenfay/product-faywork-app/releases/tag/v2026.12.1.1) 合入 [上游更新](https://github.com/ceenfay/product-faywork-app/pull/70)。已从 GitHub 下载 7 个安装包和 `SHA256SUMS`，逐包核对摘要。[13 个发布流程作业](https://github.com/ceenfay/product-faywork-app/actions/runs/52701529755)均在组织的自托管机器上通过。表内旧版实测保留原版本和设备范围。
+
 | 使用场景 | 已核实 | 仍待验证 |
 | --- | --- | --- |
 | [切换环境](05-architecture.md) | A 切到 B 后，A 的会话、终端和任务继续运行。仅查看通知不会改写命令行的默认目标。 | 已注册的 Windows WSL 发行版、真实模型任务。 |
@@ -13,7 +15,7 @@
 | [中断后清理](01-vm-lifecycle.md#已确认清理后中断) | 列出未完成的副本。用户再次确认后，只清理能证明归属的文件。 | 重启和重接原盘后的恢复。 |
 | [浏览器协作](07-browser-collaboration.md) | VM 内运行 Chromium。同一空间只允许一个操作者，旁观时整窗锁定，接管后拒绝旧输入。 | 实体键盘、跨设备剪贴板、真实登录和多台手机。 |
 | [插件、技能和 MCP](04-agents-and-workbench.md) | 在相应 VM 内使用测试扩展和模拟服务验证了工具调用。 | 真实模型选用工具、执行和审批的完整流程。 |
-| [安装与升级](05-architecture.md#安装和启动) | 0.23.2.14 已验证 7 个安装文件。Android 从 [0.23.2.3](https://github.com/ceenfay/product-faywork-app/actions/runs/52297239244/job/161735356045) 或 [0.23.2.7](https://github.com/ceenfay/product-faywork-app/actions/runs/52307621161/job/161770295829) 升至 0.23.2.11 保留配对。前台、后台和冷启动共六次点击均打开目标会话并恢复订阅。 | [Linux 旧版升级的偶发超时](05-architecture.md#023210-安装和升级复验)、手机实机、系统图标、Windows 交互安装、Mac 公证和 npm 公开安装。 |
+| [安装与升级](05-architecture.md#安装和启动) | 2026.12.1.1 的 7 个安装包均已复核，详见[本版安装包](05-architecture.md#20261211-安装包)。Android 从 [0.23.2.3](https://github.com/ceenfay/product-faywork-app/actions/runs/52297239244/job/161735356045) 或 [0.23.2.7](https://github.com/ceenfay/product-faywork-app/actions/runs/52307621161/job/161770295829) 升至 0.23.2.11 保留配对。前台、后台和冷启动共六次点击均打开目标会话并恢复订阅。 | [Linux 旧版升级的偶发超时](05-architecture.md#023210-安装和升级复验)、手机实机、系统图标、Windows 交互安装、Mac 公证和 npm 公开安装。 |
 
 <details>
 <summary>0.23.2.7 及更早版本的分项证据和当时的待验项</summary>
@@ -76,6 +78,7 @@
 
 | 预发布 | 源码通过 / 跳过 | 手机端通过 | 打包测试 | SSH 隔离 | Linux 双机 / 旧盘 / 恢复 |
 | --- | --- | --- | --- | --- | --- |
+| [2026.12.1.1](https://github.com/ceenfay/product-faywork-app/actions/runs/52701529755) | [17,454 / 51](https://github.com/ceenfay/product-faywork-app/actions/runs/52701529755/job/163101851762) | 815 | 136 | [31](https://github.com/ceenfay/product-faywork-app/actions/runs/52701529755/job/163101852222) | [53 / 7 / 17](https://github.com/ceenfay/product-faywork-app/actions/runs/52701529755/job/163101852749) |
 | [0.23.2.14](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129) | [11,321 / 40](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571464170) | 638 | 125 | [31](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571534720) | [53 / 7 / 17](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571540921) |
 | [0.23.2.13](https://github.com/ceenfay/product-faywork-app/actions/runs/52475443247) | [11,273 / 40](https://github.com/ceenfay/product-faywork-app/actions/runs/52475443247/job/162336936550) | 590 | 125 | [31](https://github.com/ceenfay/product-faywork-app/actions/runs/52475443247/job/162336936908) | [53 / 7 / 17](https://github.com/ceenfay/product-faywork-app/actions/runs/52475443247/job/162336937113) |
 | [0.23.2.12](https://github.com/ceenfay/product-faywork-app/actions/runs/52307253368) | [11,247 / 40](https://github.com/ceenfay/product-faywork-app/actions/runs/52307253368/job/161768645936) | 590 | 125 | [31](https://github.com/ceenfay/product-faywork-app/actions/runs/52307253368/job/161768646608) | [53 / 7 / 17](https://github.com/ceenfay/product-faywork-app/actions/runs/52307253368/job/161768646385) |
@@ -146,7 +149,7 @@
 - [工作台启动](05-architecture.md#两个版本同时打开工作台)。Linux x64 上，0.23.2.3 先开时约 15.8 秒看到提示，0.23.2.7 先开时约 0.8 秒。仍需复验只留托盘、完全退出及其他平台，核对连接与后台会话。
 - [宿主配置](02-isolation.md#mac-配置盘失去所有权保护)。[AVM #23](https://github.com/ceenfay/product-faywork-avm/issues/23) 已在 Intel Mac 上用两台 Debian 来宾核对受限配置上的查询、普通关机、另一台 VM 持续响应和原盘恢复。按 [AVM #1](https://github.com/ceenfay/product-faywork-avm/issues/1)，同一系统账号下的桌面端、命令行和脚本直接共用 VM。验收应核对同一配置下的清单和操作一致，其他普通系统账号不能直接读写私有配置。[Linux 双账号复测](05-architecture.md#故障边界)中，两个普通账号交叉访问对方配置的 14 次请求均被拒绝。macOS 和 Windows 上的跨账号隔离、其他文件系统的权限行为仍需分别验证。
 - [真实 WSL](https://github.com/ceenfay/product-faywork-app/issues/33)。[Linux 侧适配器](https://github.com/ceenfay/product-faywork-app/actions/runs/51426921336/job/158909538733) 4 项和 [Windows 模拟调度](https://github.com/ceenfay/product-faywork-app/actions/runs/51908320955/job/160487525599) 15 项均未进入真实发行版。[两台 Windows 自托管执行器](https://github.com/ceenfay/product-faywork-app/actions/runs/51947604256)的系统功能均已启用，但在非交互服务会话运行，当前用户没有登记发行版。仅检查了系统条件，未启动、安装或更改 WSL。仍需以同一用户验证两款产品的目录、后端、重连与升级，再核对 WSL 与 VM 混用时的目标和终端。
-- [Android 冷启动](04-agents-and-workbench.md#手机提醒与审批)。[19 组模拟顺序](https://github.com/ceenfay/product-faywork-app/issues/59#issuecomment-8009253649)覆盖重复、未配对和失效目标，另查迟到回调与组件卸载。仍需确认点击优先级，用签名 APK 复核最终电脑、会话和连接数。
+- [Android 冷启动](04-agents-and-workbench.md#手机提醒与审批)。[19 组模拟顺序](https://github.com/ceenfay/product-faywork-app/issues/59#issuecomment-8009253649)覆盖重复、未配对和失效目标，另查迟到回调与组件卸载。以最后一次有效点击为准。先点 A 再点有效的 B，应停在 B。若第二条无效或电脑未配对，应留在 A。仍需在冷启动期间连续点击系统通知，用签名 APK 复核最终电脑、会话和连接数。
 
 ### 更新软件和工具时要复查什么
 

@@ -41,6 +41,8 @@ FayWork 的[共享实现](https://github.com/ceenfay/product-faywork-avm/blob/da
 
 ## 两款产品并存
 
+**正常重启与更换 VM 身份。** 原机重启沿用原工作台。已登记的磁盘经克隆、恢复或回滚后归属变化，启动时先[重置继承的授权](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/core/src/vm-home.ts)。此时要重新批准手机、网页和推送连接，复查 Webhook 和设备设置，按需重新启用插件。原插件包与设置保留。授权清理失败会在下次启动时重试。此处说的是工作台权限，浏览器网站登录和私网登录各有自己的规则。
+
 FayWork 安装版默认使用 `~/.faywork` 和 `~/.avm`，开发版使用 `~/.faywork-dev` 和 `~/.avm-dev`。源码为普通 SSH、WSL 和手机助手指定了 FayWork 自有位置。已在 Linux 复验 SSH，仍需在[真实 WSL](06-priorities.md#本轮待复验的差异) 中核对。历史 `~/.antumi` 可能含混合资料，升级保留原件。只有身份已核实的旧受管 VM 才能走兼容路径。显式选择同一项目或外部账号仍可能产生共享。
 
 **管理目录不能作为项目挂载。** 同一轮停机检查中，A 获得一个测试项目的读写授权。再申请挂载宿主的 AVM 管理目录或其缓存目录时，[目录授权检查](https://github.com/ceenfay/product-faywork-avm/blob/da5d1e369a4868bd175513d9507506b7446d62da/internal/avm/access.go)均返回 `private_path`。这项检查没有验证其他宿主账号能否访问配置。

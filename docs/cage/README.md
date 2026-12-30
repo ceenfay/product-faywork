@@ -8,7 +8,7 @@ FayWork 在 Antumi 工作台中选择运行环境。Desktop 和 Code 共用 AVM 
 
 | 产品 | 分支 | 版本与证据 | 已核对提交 |
 | --- | --- | --- | --- |
-| FayWork App | `src/app` · ceen | [0.23.2.14](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.14) · [版本锁](https://github.com/ceenfay/product-faywork-app/blob/4d7bbe8ace2fb082d49f71b9dc896cbc98c17534/avm.lock.json) · [Linux 双 VM](https://github.com/ceenfay/product-faywork-app/actions/runs/52523843129/job/162571540921) | [4d7bbe8a](https://github.com/ceenfay/product-faywork-app/commit/4d7bbe8ace2fb082d49f71b9dc896cbc98c17534) |
+| FayWork App | `src/app` · ceen | [2026.12.1.1](https://github.com/ceenfay/product-faywork-app/releases/tag/v2026.12.1.1) · [版本锁](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/avm.lock.json) · [Linux 双 VM](https://github.com/ceenfay/product-faywork-app/actions/runs/52701529755/job/163101852749) | [9cb33eaf](https://github.com/ceenfay/product-faywork-app/commit/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0) |
 | FayWork AVM | `src/avm` · ceen | [0.3.2.113](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.113) | [062f56d4](https://github.com/ceenfay/product-faywork-avm/commit/062f56d4767d7771185f2f2c8cfaf952ac5e1b66) |
 | Claude-Cage | `res/cage` · main | [0.2.9 正式版](https://github.com/Lee-xeo/Claude-Cage/releases/tag/v0.2.9) · [发布后的主线](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/VERSION) · [网络指南](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/docs/guide/network.md) | [662e4bbc](https://github.com/Lee-xeo/Claude-Cage/commit/662e4bbcba150de19569c1fbe5405ee43d410adb) |
 
@@ -26,13 +26,13 @@ Intel Mac 上的 [Gatekeeper](01-vm-lifecycle.md#macos-的签名与首次打开)
 | [04　Agent 与工作台](04-agents-and-workbench.md) | 保留 Antumi 原有任务、插件、技能和 MCP。命令行可以独立进入普通账号终端。 |
 | [05　技术来源与接入边界](05-architecture.md) | App 管当前查看环境，AVM 管虚拟机。跟踪三个上游时按职责核对接口、依赖与交付。区分 Android 升级、SSH、本地通知、推送和浏览器输入的实测结果。 |
 | [06　验收进度](06-priorities.md) | 分开记录源码、实机、安装、第三方登录和 npm 分发的证据。 |
-| [07　浏览器空间与接管](07-browser-collaboration.md) | 本机与各台 VM 独立登录，同一空间只有一个操作者。普通 SSH 和 WSL 沿用原浏览器连接方式。Cage 的账号浏览器与本机 Camoucat 分开保存登录。 |
+| [07　浏览器空间与接管](07-browser-collaboration.md) | 本机与各台 VM 独立登录，同一空间只有一个操作者。普通 SSH 和 WSL 要分别核对浏览器进程、会话和出口。Cage 的账号浏览器与本机 Camoucat 分开保存登录。 |
 
 ## 本轮变化
 
-[App 0.23.2.14](https://github.com/ceenfay/product-faywork-app/compare/beb45a7d33dd990df57bb8ffb14f07a2c958e2ba...4d7bbe8ace2fb082d49f71b9dc896cbc98c17534)　Android 在启动时按手机收到的顺序处理本地提醒和会话链接。先点 A 再点有效的 B，工作台会留在 B。失效的目标不会清掉前一个有效选择，手动换页后旧查询不会再切回去。这项逻辑已通过源码测试。签名 APK 的首次复测停在系统点击前，详见[手机提醒与审批](04-agents-and-workbench.md#手机提醒与审批)。
+[App #70](https://github.com/ceenfay/product-faywork-app/pull/70)　FayWork 2026.12.1.1 合入 [Antumi 2026.12.1](https://github.com/flyhero/antumi/commit/c32d03b199205f43647173e5fd0620e44cab3dc3)。本机、普通 SSH、WSL 和受管 VM 仍可同时工作。切走再回来，未生效的停机确认需要重做，上一幅浏览器画面的操作也会失效。新增 macOS SSH 后端。本轮按 1,386 个上游提交核对，`main` 另外跟踪上游，产品版本以 `ceen` 的发布标签为准。参见[运行位置和登录归属](07-browser-collaboration.md#浏览器在哪里)、[许可证与源码](05-architecture.md#同步上游时的许可和品牌)与[验收记录](06-priorities.md#本轮实测范围)。
 
-[Cage 主线的 13 个提交](https://github.com/Lee-xeo/Claude-Cage/compare/9e6cb8c64b380ae10479b9f672264c1f0e11ca75...662e4bbcba150de19569c1fbe5405ee43d410adb)涉及 88 个文件。版本文件与正式版均为 0.2.9。重点核对了[软件维护临时联网](03-network.md#软件安装时怎样联网)、[域名记录与遥测](03-network.md#域名记录和遥测)、[宿主工具的输出](02-isolation.md#宿主工具能看到什么)和[图形能力](01-vm-lifecycle.md#自动分配与图形能力)。本次仅查源码，未运行 Cage 或改动 FayWork 的网络策略。
+[Cage 主线](https://github.com/Lee-xeo/Claude-Cage/commit/662e4bbcba150de19569c1fbe5405ee43d410adb)与上次复核一致。Cage 的 Camoucat 在宿主运行，FayWork 受管 VM 的 Chromium 在客体内运行。两者在浏览器位置、登录与下载边界上仍有差别。引擎沿用 AVM 0.3.2.113。
 
 [App 0.23.2.13](https://github.com/ceenfay/product-faywork-app/compare/606eb6a8c5166f38944ac7f2ae8e4a6cdb8bd626...beb45a7d33dd990df57bb8ffb14f07a2c958e2ba)　Linux 桌面启动器和窗口使用统一标识。Wayland 下主窗口若一直等不到首次绘制信号，8 秒后会尝试显示一次。手动隐藏、最小化或关闭窗口后不会重新弹出。虚拟机中正在操作的个人页或已接管页会在显示期间保持输入焦点，旁观权限不变。大倍率下，接管状态和移交手机按钮可以随字体宽度换行。双虚拟机复验见 [#66](https://github.com/ceenfay/product-faywork-app/issues/66)。
 
@@ -174,6 +174,7 @@ sh tools/check.sh
 
 | 日期 | FayWork | Cage | 复核结论 |
 | --- | --- | --- | --- |
+| 2026-12-30 | App `9cb33eaf` · AVM `062f56d4` | `662e4bbc` | [2026.12.1.1 预发布](https://github.com/ceenfay/product-faywork-app/releases/tag/v2026.12.1.1) 复核多主机切换、虚拟机授权重置、SSH 后端、浏览器交接、日期版本、许可证及分平台验收。Cage 和 AVM 基准不变。 |
 | 2026-12-30 | App `4d7bbe8a` · AVM `062f56d4` | `662e4bbc` | [0.23.2.14 预发布](https://github.com/ceenfay/product-faywork-app/releases/tag/v0.23.2.14) 的 7 份安装文件、内置引擎、Code 和签名状态已复核。分平台结果见[本轮实测](06-priorities.md#本轮实测范围)。 |
 | 2026-12-29 | App `4d7bbe8a` · AVM `062f56d4` | `662e4bbc` | 复核八份文档，补录[同号会话](https://github.com/ceenfay/product-faywork-app/issues/61#issuecomment-8186322505)、[授权项目参数](https://github.com/ceenfay/product-faywork-app/issues/47#issuecomment-8185670393)和[浏览器控制权交接](https://github.com/ceenfay/product-faywork-app/issues/69#issuecomment-8187401369)。VM、隔离和网络基准未变。 |
 | 2026-12-29 | App `4d7bbe8a` · AVM `062f56d4` | `662e4bbc` | [App #68](https://github.com/ceenfay/product-faywork-app/pull/68) 核对 Android 本地提醒与会话链接交错到达、失效配对和手动换页。引擎未变，Cage 变化见同日单独复核。 |

@@ -4,6 +4,8 @@
 
 ## VM 能访问什么
 
+**区分工作台入口和程序出口。** 受管 VM 的[网页访问服务](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/core/src/web-access-service.ts)不提供局域网监听选项，只接受登记过的 HTTPS 来源。这个限制管的是谁能打开工作台。Agent 和 Chromium 访问外网仍由 AVM 检查绑定节点和出口地区。切到本机或另外一台 VM 不会替前一台放行。
+
 新 VM 可以离线启动。宿主先校验基础镜像和组件。VM 要访问公网，需绑定节点并通过验证。暂停或撤销授权不会关闭 VM 的终端、工作台和已挂载项目。本机、普通 SSH、WSL 继续使用所在系统自己的网络。
 
 | 场景 | FayWork AVM | Cage |
@@ -249,6 +251,8 @@ AVM 0.3.2.91 的源码测试使用合成登录，实际等待约 34 秒后观察
 | 手动暂停或换节点 | 立即断开旧连接。手动暂停须主动恢复，换节点须验证新路径 | 重开客户端、自动重检、刷新订阅都不能解除手动暂停。新节点不可用时不退回旧节点 |
 
 ## 管控放在哪里
+
+**手机连接和 VM 上网分别管控。** 电脑与手机在[发现其他中转](https://github.com/ceenfay/product-faywork-app/blob/9cb33eaff59bbee6c2273b1ca9ec30dcb2d1c9b0/packages/core/src/bridge-nodes.ts)时会拒绝公网中转推荐的本机或内网 IP。这个检查只管工作台连接，不会改变 AVM 给某台 VM 选定的代理节点。
 
 当前 FayWork 由 [VM 内的防火墙](https://github.com/ceenfay/product-faywork-app/blob/cd1845665ef6f02138afb13f640808ebaca60243/packages/desktop/src/main/faywork/vm-egress.ts#L12-L37)限制目标。Cage 在[宿主虚拟网络](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/vm/networkconfined.go#L15-L29)核对网络路径，由[宿主侧进程](https://github.com/Lee-xeo/Claude-Cage/blob/4dcedab296423102b83c7cd9737497b8739bf45d/internal/cage/gate.go#L18-L74)执行限时许可。agent-vm 也在[宿主侧加载网络策略](https://github.com/sylvinus/agent-vm/blob/59f7a38871203a7327c761383453b1443250ff91/internal/limaembed/limaembed.go#L45-L65)。
 
