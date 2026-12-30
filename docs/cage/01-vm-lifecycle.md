@@ -4,7 +4,9 @@
 
 ## 怎样创建和切换
 
-打开 FayWork 默认进入本机工作台。底栏可以选择本机、WSL 2、SSH 或多台 VM。切换工作台不会中断其他环境。若选择的是已停机的 VM，系统会记住目标，原工作台可以继续显示。桌面端会在创建后请求启动。`faywork avm create dev` 先登记一台已停止的虚拟机，工作命令再启动。首次查看才安装工作台后端。详见[环境操作](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/docs/FAYWORK-ENVIRONMENTS.md)和 [AVM 使用条件](https://github.com/ceenfay/product-faywork-avm/blob/da5d1e369a4868bd175513d9507506b7446d62da/docs/avm.md)。
+首次打开 FayWork 即可使用本机工作台。再次打开时会尝试恢复上次的选择，已停机的 VM 不会自动启动。底栏可以选择本机、WSL 2、SSH 或多台 VM。切换工作台不会中断其他环境。若选择的是已停机的 VM，系统会记住目标，原工作台可以继续显示。桌面端会在创建后请求启动。`faywork avm create dev` 先登记一台已停止的虚拟机，工作命令再启动。首次查看才安装工作台后端。详见[环境操作](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/docs/FAYWORK-ENVIRONMENTS.md)和 [AVM 使用条件](https://github.com/ceenfay/product-faywork-avm/blob/da5d1e369a4868bd175513d9507506b7446d62da/docs/avm.md)。
+
+**先在命令行创建，后来才装桌面。** 同一系统用户安装 Desktop 后，首次打开就能看到 Code 先前选中的 VM。切回本机只改变 `faywork env current`。此时 `faywork avm current` 仍指向这台 VM，`faywork avm run` 仍在其中执行。退出桌面也不会关机。见 [Linux 安装实测](05-architecture.md#023210-安装和升级复验)。
 
 **提交后在哪里看进度？** 点「创建环境」后表单收起，新环境行先显示「正在准备」。登记后，在[对应的环境行](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/desktop/src/renderer/src/faywork/EnvironmentControl.tsx)查看启动进度。需要中止时点「取消操作…」，核对环境名称和编号，[确认后](https://github.com/ceenfay/product-faywork-app/blob/c0e6f255baef212198451737f7e0fd414ea2a8da/packages/desktop/src/main/environments/confirm-environment.ts)只请求取消这次启动。关掉确认框会继续启动。取消不会删除环境或停止其他 VM。如果显示未确认关机，先刷新状态。仍在运行时，核对目标后可再次请求普通关机。确认已停机后，可从原行重新启动，继续使用原磁盘。
 
@@ -29,6 +31,20 @@ Cage [更新环境组件](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0
 
 Cage 对 [Apple Silicon 上的 VZ](https://github.com/Lee-xeo/Claude-Cage/blob/e39f2266d0bea55ace3db52ce59c878055c561f2/internal/cage/resources.go)保留内存上限并观测压力，停止主动收缩。FayWork 按创建配置分配资源。比较双机场景时，应分别测量两台同时运行、只查看其中一台和明确停机后的占用。
 
+Cage 主线把[来宾资源统计](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/cage/resources.go#L63-L78)合到一次 awk 调用，减少每轮采样启动的进程。仍按[每两秒一次](https://github.com/Lee-xeo/Claude-Cage/blob/51ff5816c729d7085dfd7864fa215efef6744616/internal/cage/resources.go#L348-L361)采集。这次改动没有调整内存上限。比较多台 VM 的占用时，要把监控开销与来宾任务自身的负载分开。
+
+**突发负载时能否回补内存？** 在允许主动回收的平台上，Cage 给来宾预留至少 1 GiB。宿主持续缺内存、来宾已完成回收，又连续两次采样发现余量不足时，[内存策略](https://github.com/Lee-xeo/Claude-Cage/blob/57a06371030c5f44888fd1afe57af4ba20bf7a00/internal/cage/resources.go#L266-L342)允许一次回补，最多 256 MiB。成功后要等下一次回收才有新的机会。[Apple Silicon 的 VZ](https://github.com/Lee-xeo/Claude-Cage/blob/57a06371030c5f44888fd1afe57af4ba20bf7a00/internal/cage/resources.go#L266-L272)仍只观察压力。FayWork 创建时设置内存容量，尚未验证同样的运行中调节能力。
+
+### 自动分配与图形能力
+
+Cage 在计算宿主可分配资源后，将自动分配的 [vCPU 数量](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/internal/cage/resources.go#L22-L55)向下调整到常用档位。显式设置宿主资源份额时保留原有上限逻辑。它还会[检查三种宿主的 QEMU 图形支持](https://github.com/Lee-xeo/Claude-Cage/blob/662e4bbcba150de19569c1fbe5405ee43d410adb/internal/vm/graphics.go#L25-L121)。探测通过只能说明有相应能力，实际加速还要看客体设备和会话。FayWork 的 Mac 虚拟机走 VZ，不能直接套用这份 QEMU 结论。
+
+### 空闲时的音频输出
+
+Cage 的[来宾音频服务](https://github.com/Lee-xeo/Claude-Cage/blob/9e6cb8c64b380ae10479b9f672264c1f0e11ca75/internal/cage/guest-audio.sh)在空闲两秒后让输出设备休眠。[监听器](https://github.com/Lee-xeo/Claude-Cage/blob/9e6cb8c64b380ae10479b9f672264c1f0e11ca75/internal/cage/guest-audio-monitor.py)保持连接，以便来宾重新发声时保留提示音的开头。支持静音压缩的播放器在持续静音时仍能收到[每秒一次的心跳](https://github.com/Lee-xeo/Claude-Cage/blob/9e6cb8c64b380ae10479b9f672264c1f0e11ca75/internal/workbench/audio_compact.py)。[旧版来宾组件](https://github.com/Lee-xeo/Claude-Cage/blob/9e6cb8c64b380ae10479b9f672264c1f0e11ca75/internal/workbench/audio.go)仍可沿用原有录音路径。
+
+FayWork 的 VM 由 AVM 管理。本轮未在 AVM 管理入口或 Desktop 的 VM 模块中找到相同的音频传输实现。测试后台任务是否继续时，应直接核对任务输出和终端连接，单凭有无提示音无法判断。
+
 ## 旧版虚拟机接管
 
 **旧盘能否实际启动？** [App #45](https://github.com/ceenfay/product-faywork-app/issues/45#issuecomment-8088908294) 的五项验收已完成。0.23.2.7 合入后的 [Linux 旧版 Lima 验证](https://github.com/ceenfay/product-faywork-app/actions/runs/51426921336/job/158909538620)共 7 项。A 运行时拒绝接管，停机后只有一个可写副本。Code 用新密钥离线启动副本，工作台找回原任务和对话。回退后，原 ID、SSH 密钥、网络规则和测试登录恢复，副本新增文件未写回原盘，B 始终停机。接管副本有新 ID，需重新授权项目和代理，不继承宿主浏览器登录。
@@ -52,6 +68,8 @@ Cage 对 [Apple Silicon 上的 VZ](https://github.com/Lee-xeo/Claude-Cage/blob/e
 用 0.23.2.3 的任务库和会话库建立两套独立 SQLite 数据，再用 0.23.2.4 的合入代码读取。126 条有序数据库迁移一致。首次接管时中断事务，重试后保留项目、任务和聊天。只在副本上停用原日程与模拟授权，同一 VM 迁盘时保留新授权。旧版重新打开原件，两份摘要均未变。
 
 ## 存储故障复验
+
+**先确认出问题的是哪块盘。** VM 磁盘保存客体系统与项目数据。宿主配置目录保存 VM 清单、网络节点、私网登录和操作回执。迁移虚拟磁盘不会移动宿主配置。Mac 上如果配置盘失去所有权保护，请保留原目录，先[确认 VM 身份并正常关机](02-isolation.md#mac-配置盘失去所有权保护)，再恢复原位置的权限。不要新建空配置替代原清单。
 
 **旧磁盘放在不支持私有权限的卷上怎么办？** Intel Mac 用早期引擎准备了测试盘，共 4 次操作。再用合入源码构建的 FayWork Code 0.23.2.7 调用 AVM 0.3.2.111 共 21 次。启用「忽略此宗卷的所有权」的 APFS 卷不能用来新建 VM 或接收迁入的数据。把已有环境从这种卷迁到另一块支持权限的卷上，校验通过并进入试用，原盘与 B 保留。该轮使用停机样本，未开机或确认清理原盘。宿主配置的限制见[两款产品并存](02-isolation.md#两款产品并存)。
 
@@ -160,6 +178,8 @@ Intel Mac 使用 [AVM 0.3.2.74](https://github.com/ceenfay/product-faywork-avm/r
 
 Intel Mac 用 0.3.2.55 创建并启动 Debian 13，停机跨文件系统迁盘，再由 [AVM 0.3.2.70](https://github.com/ceenfay/product-faywork-avm/releases/tag/v0.3.2.70) 接手。第一次确认前和清理中断后都能拒绝无关文件。中断期间旧版拒写，Desktop 管理器重试后，旧版可以再次读取。三次启动的标识各不相同，客体原数据、试用时的新文件与读写及只读授权均保留。移除测试机后，五份宿主文件都在，测试目录已清理。
 
+Intel Mac 上用含测试中断点的引擎执行已确认删除。重开 Desktop 管理器后，发现无关文件时拒绝继续，移走该测试文件后再次确认并清理。B 始终保持选中。另有 85 项界面与磁盘操作相关测试通过。
+
 ## 旧版升级与恢复边界
 
 升级先只读检查旧版 FayWork 清单、所有权和原盘。接管使用独立副本。旧公网配置不能直接恢复联网，默认保留原盘以便回退。个人 Lima、Antumi 和其他配置须保持原状。克隆和快照副本未单独加密，可能带有客体内自己的账号和服务。请把加密备份与口令分开保管，宿主共享项目另行备份。
@@ -174,7 +194,7 @@ Linux 需可用 KVM、QEMU 与 UEFI，Windows 需 Windows 虚拟机监控程序�
 
 Intel Mac 上用 macOS 26.7.3 检查了 0.23.2.6 和 0.23.2.7 的 Intel、Apple Silicon 两种 DMG。下载摘要和临时签名完整性均通过。系统报告缺少公证票据，Gatekeeper 拒绝放行。这里只读挂载镜像核对应用，未启动图形桌面、未更改系统信任设置。Apple Silicon 的检查也在这台 Intel Mac 上完成。详见[安装包实测](05-architecture.md#02327-安装包实测)。
 
-Intel Mac 上用含测试中断点的引擎执行已确认删除。重开 Desktop 管理器后，发现无关文件时拒绝继续，移走该测试文件后再次确认并清理。B 始终保持选中。另有 85 项界面与磁盘操作相关测试通过。
+从 0.23.2.8 起，各版[打包与签名复验](05-architecture.md#当前系列的安装包复验)继续用只读挂载的 DMG 副本。Intel Mac 上两种架构的应用均被 Gatekeeper 拒绝。未关闭系统保护或尝试运行未通过检查的应用。
 
 ### 快照和备份创建中断
 
